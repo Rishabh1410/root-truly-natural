@@ -212,12 +212,12 @@ function WishlistPage() {
                       type="button"
                       disabled={!inStock || movingSlug === p.slug}
                       onClick={() => handleMoveToCart(p.slug, p.name)}
-                      className={`w-full py-3.5 border text-[10px] uppercase tracking-[0.2em] font-medium transition-all duration-300 flex items-center justify-center gap-2 ${
+                      className={`group w-full py-3.5 border text-[10px] uppercase tracking-[0.2em] font-medium transition-all duration-300 flex items-center justify-center gap-2 ${
                         !inStock
                           ? "bg-transparent border-bone/10 text-bone/35 cursor-not-allowed"
                           : movingSlug === p.slug
-                            ? "bg-bone/10 border-bone/30 text-bone/60"
-                            : "bg-bone text-charcoal border-bone hover:bg-transparent hover:text-bone"
+                            ? "bg-emerald/20 border-emerald text-bone animate-cart-pop"
+                            : "bg-bone text-charcoal border-bone hover:bg-transparent hover:text-bone hover:-translate-y-0.5 active:scale-[0.97]"
                       }`}
                     >
                       {movingSlug === p.slug ? (

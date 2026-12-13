@@ -132,9 +132,10 @@ function Contact() {
           </Reveal>
           <Reveal delay={240}>
             <div>
-              <p className="eyebrow mb-3">Visit the studio</p>
+              <p className="eyebrow mb-3">Headquarters</p>
               <p className="text-bone/70 leading-[1.8] whitespace-pre-line">
-                {contactSettings.address || "Handcrafted in small batches · India"}
+                {contactSettings.address ||
+                  "The Root Headquarter — Katra Gulab Singh, Pratapgarh, UP, India, 230402"}
               </p>
             </div>
           </Reveal>
@@ -181,9 +182,11 @@ function Contact() {
               <circle cx="100" cy="50" r="6" fill="none" stroke="#1F6B47" strokeOpacity="0.4" />
               <circle cx="100" cy="50" r="12" fill="none" stroke="#1F6B47" strokeOpacity="0.2" />
             </svg>
-            <div className="relative text-center">
-              <p className="font-display text-3xl text-bone">The Root Studio</p>
-              <p className="eyebrow mt-2">Mumbai · India</p>
+            <div className="relative text-center px-4">
+              <p className="font-display text-2xl sm:text-3xl text-bone">The Root Headquarter</p>
+              <p className="eyebrow mt-2 leading-relaxed">
+                Katra Gulab Singh, Pratapgarh, UP, India · 230402
+              </p>
             </div>
           </div>
         </Reveal>

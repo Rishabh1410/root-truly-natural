@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { shopService } from "@/services/shopService";
 import { Product } from "@/types";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
@@ -35,6 +35,7 @@ export const Route = createFileRoute("/shop")({
 
 function Shop() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -48,6 +49,80 @@ function Shop() {
   >("newest");
   const [page, setPage] = useState(1);
   const limit = 6; // Beautiful paging of 6 items per page
+
+  // Load full catalog once (and on catalog changes) to hide empty categories/collections dynamically
+  useEffect(() => {
+    let active = true;
+    const loadCatalog = () => {
+      shopService.getProducts().then((all) => {
+        if (active) setCatalogProducts(all);
+      });
+    };
+    loadCatalog();
+    window.addEventListener("storage", loadCatalog);
+    window.addEventListener("root-products-change", loadCatalog);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", loadCatalog);
+      window.removeEventListener("root-products-change", loadCatalog);
+    };
+  }, []);
+
+  const availableCategories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of catalogProducts) {
+      const cat = String(p.category || "").trim().toLowerCase();
+      if (cat) counts.set(cat, (counts.get(cat) || 0) + 1);
+    }
+    const preferredOrder = ["face", "hair", "body"];
+    const ordered = preferredOrder.filter((c) => (counts.get(c) || 0) > 0);
+    const extras = Array.from(counts.keys())
+      .filter((c) => !preferredOrder.includes(c) && (counts.get(c) || 0) > 0)
+      .sort();
+    return ["all", ...ordered, ...extras];
+  }, [catalogProducts]);
+
+  const availableCollections = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of catalogProducts) {
+      for (const c of p.collections || []) {
+        const slug = String(c || "").trim().toLowerCase();
+        if (slug) counts.set(slug, (counts.get(slug) || 0) + 1);
+      }
+    }
+    const known = [
+      { slug: "bestsellers", label: "Bestsellers" },
+      { slug: "glow-series", label: "Glow Series" },
+      { slug: "new-arrivals", label: "New Arrivals" },
+    ];
+    const items = known.filter((item) => (counts.get(item.slug) || 0) > 0);
+    const extras = Array.from(counts.keys())
+      .filter((s) => !known.some((k) => k.slug === s) && (counts.get(s) || 0) > 0)
+      .sort()
+      .map((s) => ({
+        slug: s,
+        label: s
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" "),
+      }));
+    return [...items, ...extras];
+  }, [catalogProducts]);
+
+  useEffect(() => {
+    if (catalogProducts.length === 0) return;
+    if (category !== "all" && !availableCategories.includes(category)) {
+      setCategory("all");
+      setPage(1);
+    }
+    if (
+      collection !== "all" &&
+      !availableCollections.some((item) => item.slug === collection)
+    ) {
+      setCollection("all");
+      setPage(1);
+    }
+  }, [catalogProducts.length, availableCategories, availableCollections, category, collection]);
 
   // Fetch products whenever filters or pagination states change
   useEffect(() => {
@@ -114,9 +189,9 @@ function Shop() {
         {/* Dynamic Filters Bar */}
         <Reveal delay={200}>
           <div className="mt-12 space-y-6 border-b border-hairline pb-6">
-            {/* Main Category Tabs */}
+            {/* Main Category Tabs (only show sections that currently have products) */}
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-              {(["all", "face", "hair", "body"] as const).map((f) => (
+              {availableCategories.map((f) => (
                 <button
                   key={f}
                   onClick={() => handleCategoryChange(f)}
@@ -167,9 +242,11 @@ function Shop() {
                   className="bg-charcoal text-bone text-[10px] tracking-wider uppercase outline-none cursor-pointer border-b border-hairline pb-1 hover:border-bone/50 transition-colors"
                 >
                   <option value="all">All Collections</option>
-                  <option value="bestsellers">Bestsellers</option>
-                  <option value="glow-series">Glow Series</option>
-                  <option value="new-arrivals">New Arrivals</option>
+                  {availableCollections.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 

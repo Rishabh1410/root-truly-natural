@@ -15,6 +15,7 @@ import { CheckoutSuccessView } from "@/components/checkout/CheckoutSuccessView";
 import { orderRepository } from "@/repositories/orderRepository";
 import { supabase, isConfigured } from "@/lib/supabase";
 import { COMPANY_DETAILS, STATES } from "@/lib/constants";
+import { AuthForms } from "@/components/auth/AuthForms";
 import { calculateCouponBenefits, formatCouponOfferLabel } from "@/lib/coupons";
 import { useShippingConfig } from "@/hooks/useCmsData";
 import { InvoiceItem } from "@/components/orders";
@@ -76,7 +77,7 @@ function Checkout() {
   const shippingMethod = useCart((s) => s.shippingMethod);
   const setShippingMethod = useCart((s) => s.setShippingMethod);
   const clearCart = useCart((s) => s.clear);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -304,6 +305,11 @@ function Checkout() {
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!user) {
+      showToast.error("Sign in required", "Please sign in with Google to place your order.");
+      return;
+    }
+
     if (!email || !fullName || !address || !city || !postalCode || !phone) {
       showToast.error("Missing fields", "Please fill in all contact and shipping details.");
       return;
@@ -484,7 +490,7 @@ function Checkout() {
     }
   };
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <div className="pt-40 pb-40 text-center flex flex-col items-center justify-center min-h-[65vh] bg-ink">
         <Loader2 className="animate-spin text-bone/45 w-10 h-10 mb-4" />
@@ -541,13 +547,7 @@ function Checkout() {
                   Authenticated: {user.email}
                 </span>
               ) : (
-                <span className="text-bone/50">
-                  Guest checkout —{" "}
-                  <Link to="/account" className="link-underline font-medium text-bone">
-                    Sign in
-                  </Link>{" "}
-                  to apply saved profile addresses
-                </span>
+                <span className="text-bone/50">Sign in required to place order</span>
               )}
             </p>
           </div>
@@ -566,6 +566,45 @@ function Checkout() {
               Explore the Catalog
             </LinkButton>
           </div>
+        </div>
+      ) : !user ? (
+        <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          <div className="lg:col-span-7 min-w-0 bg-charcoal border border-hairline p-6 sm:p-10 lg:p-12">
+            <AuthForms
+              embedded
+              eyebrowText="Step 1 · Sign in to checkout"
+              heading="Sign in before placing your order."
+              subtitle={`Your shopping bag (${totalItemsQty} ${totalItemsQty === 1 ? "item" : "items"}) is saved. Continue with Google to sync your cart, apply saved delivery addresses, and track your order.`}
+            />
+          </div>
+
+          <aside className="lg:col-span-5 min-w-0 bg-charcoal border border-hairline p-6 sm:p-8 space-y-6">
+            <div className="flex items-center justify-between border-b border-hairline pb-4">
+              <p className="eyebrow">Your Bag</p>
+              <span className="text-xs font-mono text-bone/60">
+                {totalItemsQty} {totalItemsQty === 1 ? "Item" : "Items"}
+              </span>
+            </div>
+            <div className="space-y-4 max-h-72 overflow-y-auto pr-1">
+              {rows.map((r) => (
+                <div key={r.slug} className="flex items-center justify-between gap-4 text-sm">
+                  <div className="min-w-0">
+                    <p className="text-bone font-medium truncate">{r.product?.name || r.slug}</p>
+                    <p className="text-[11px] text-bone/50">Qty: {r.qty}</p>
+                  </div>
+                  <p className="text-bone/90 font-mono shrink-0">
+                    ₹{((r.product?.price || 0) * r.qty).toLocaleString("en-IN")}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-hairline pt-4 flex items-center justify-between text-sm">
+              <span className="eyebrow text-bone/60">Subtotal</span>
+              <span className="font-display text-2xl text-bone">
+                ₹{subtotal.toLocaleString("en-IN")}
+              </span>
+            </div>
+          </aside>
         </div>
       ) : (
         <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-16">

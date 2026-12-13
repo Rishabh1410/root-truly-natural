@@ -77,15 +77,18 @@ export const COMPANY_DETAILS = {
   legalName: env("VITE_COMPANY_LEGAL_NAME", "Root — Truly Natural"),
   tagline: "Pure. Gentle. Honest. Truly Natural.",
   gstin: env("VITE_COMPANY_GSTIN", ""),
-  facilityName: env("VITE_FACILITY_NAME", "Root Botanical Studio"),
-  facilityAddress: env("VITE_FACILITY_ADDRESS", "Small-Batch Botanical Formulation"),
-  facilityCity: env("VITE_FACILITY_CITY", "India"),
+  facilityName: env("VITE_FACILITY_NAME", "The Root Headquarter"),
+  facilityAddress: env(
+    "VITE_FACILITY_ADDRESS",
+    "The Root Headquarter — Katra Gulab Singh, Pratapgarh, UP, India, 230402",
+  ),
+  facilityCity: env("VITE_FACILITY_CITY", "Pratapgarh, UP, India"),
   supportEmail: env("VITE_SUPPORT_EMAIL", ADMIN_EMAIL),
   supportPhone: env("VITE_SUPPORT_PHONE", ""),
   instagramHandle: env("VITE_INSTAGRAM_HANDLE", "@trulyroot"),
   instagramUrl: env("VITE_INSTAGRAM_URL", "https://instagram.com"),
   defaultCarrier: env("VITE_DEFAULT_CARRIER", "Standard Courier"),
-  origin: "Handcrafted in small batches · India",
+  origin: "The Root Headquarter — Katra Gulab Singh, Pratapgarh, UP, India, 230402",
 } as const;
 
 export const STORAGE_KEYS = {

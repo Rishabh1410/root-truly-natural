@@ -4,7 +4,8 @@ import { Reveal } from "@/components/site/Reveal";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Button } from "@/components/site/Button";
 import { useCart, useRecent, useWishlist } from "@/store/shop";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ShoppingBag } from "lucide-react";
 import { shopService } from "@/services/shopService";
 import { Product, ProductVariant } from "@/types";
 import { ProductSchema } from "@/components/site/StructuredData";
@@ -57,6 +58,15 @@ function ProductPage() {
   >("ingredients");
   const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const [addPulseKey, setAddPulseKey] = useState(0);
+  const addTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addTimerRef.current) clearTimeout(addTimerRef.current);
+    };
+  }, []);
 
   // Dynamic State for Related and Recently Viewed
   const [related, setRelated] = useState<Product[]>([]);
@@ -336,15 +346,48 @@ function ProductPage() {
             </div>
             <Button
               variant="filled"
-              className="flex-1"
+              className={`group relative overflow-hidden flex-1 transition-all duration-300 ${
+                currentStock === 0
+                  ? "opacity-50 cursor-not-allowed"
+                  : justAdded
+                    ? "bg-forest border-bone/50 shadow-[0_0_24px_-4px_rgba(31,107,71,0.85)] animate-cart-pop"
+                    : "hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(31,107,71,0.75)] active:translate-y-0 active:scale-[0.97]"
+              }`}
               disabled={currentStock === 0}
               onClick={() => {
                 if (currentStock > 0) {
                   add(product.slug, qty);
+                  setJustAdded(true);
+                  setAddPulseKey((k) => k + 1);
+                  if (addTimerRef.current) clearTimeout(addTimerRef.current);
+                  addTimerRef.current = setTimeout(() => {
+                    setJustAdded(false);
+                  }, 1400);
                 }
               }}
             >
-              {currentStock === 0 ? "Out of Stock" : "Add to Bag"}
+              {currentStock > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-bone/20 to-transparent skew-x-[-20deg] transition-transform duration-700 group-hover:translate-x-[350%]"
+                />
+              )}
+              {currentStock === 0 ? (
+                <span>Out of Stock</span>
+              ) : justAdded ? (
+                <span
+                  key={addPulseKey}
+                  className="relative z-10 inline-flex items-center gap-2 animate-cart-pop"
+                >
+                  <Check className="w-4 h-4 stroke-[2.2]" />
+                  <span>Added to Bag</span>
+                </span>
+              ) : (
+                <span className="relative z-10 inline-flex items-center gap-2.5">
+                  <ShoppingBag className="w-4 h-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+                  <span>Add to Bag</span>
+                </span>
+              )}
             </Button>
           </div>
           <button
