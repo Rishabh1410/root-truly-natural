@@ -6,15 +6,15 @@ export function IngredientPhilosophy() {
   const copy = useHomepageCopy();
 
   return (
-    <section className="bg-warm text-ink py-28 lg:py-40 overflow-hidden">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12">
-        <div className="grid lg:grid-cols-12 gap-10 mb-16">
+    <section className="bg-warm text-ink py-20 sm:py-28 lg:py-40 overflow-hidden">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 mb-12 sm:mb-16">
           <div className="lg:col-span-5">
             <Reveal>
-              <p className="eyebrow text-ink/55 mb-6">{copy.ingredientsEyebrow}</p>
+              <p className="eyebrow text-ink/55 mb-4 sm:mb-6">{copy.ingredientsEyebrow}</p>
             </Reveal>
             <Reveal delay={120}>
-              <h2 className="font-display text-5xl md:text-6xl leading-[1.04]">
+              <h2 className="font-display text-4xl sm:text-5xl md:text-6xl leading-[1.04]">
                 {copy.ingredientsTitleLine1}
                 <br />
                 <em className="not-italic text-emerald">{copy.ingredientsTitleAccent}</em>
@@ -32,11 +32,11 @@ export function IngredientPhilosophy() {
       </div>
 
       <div className="relative">
-        <div className="overflow-x-auto no-scrollbar -mx-6 lg:-mx-12 px-6 lg:px-12">
-          <div className="flex gap-6 min-w-min pb-2">
+        <div className="overflow-x-auto no-scrollbar -mx-4 sm:-mx-6 lg:-mx-12 px-4 sm:px-6 lg:px-12">
+          <div className="flex gap-4 sm:gap-6 min-w-min pb-2">
             {ingredients.map((ing, i) => (
               <Reveal key={ing.name} delay={i * 60}>
-                <article className="w-[280px] md:w-[320px] shrink-0 bg-ink text-bone p-8 aspect-[3/4] flex flex-col justify-between">
+                <article className="w-[260px] sm:w-[280px] md:w-[320px] shrink-0 bg-ink text-bone p-6 sm:p-8 aspect-[3/4] flex flex-col justify-between">
                   <div>
                     <span className="eyebrow text-emerald">0{i + 1}</span>
                     <h3 className="font-display text-3xl mt-6 leading-tight">{ing.name}</h3>

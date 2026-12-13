@@ -41,10 +41,10 @@ export function AuthForms({ onSuccess }: AuthFormsProps) {
   };
 
   return (
-    <div className="bg-charcoal p-10 lg:p-14 space-y-8 animate-fade-in">
+    <div className="bg-charcoal p-6 sm:p-10 lg:p-14 space-y-8 animate-fade-in">
       <div className="space-y-4 max-w-md">
         <p className="eyebrow">Sign in</p>
-        <h2 className="font-display text-4xl text-bone">Continue with Google.</h2>
+        <h2 className="font-display text-3xl sm:text-4xl text-bone">Continue with Google.</h2>
         <p className="text-bone/60 text-sm leading-relaxed">
           Sign in securely with your Google account to view your orders, saved delivery addresses,
           and wishlist.

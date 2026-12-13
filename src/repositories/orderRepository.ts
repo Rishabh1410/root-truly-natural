@@ -6,6 +6,7 @@ import {
   dispatchOrderEmailNotification,
   inferOrderChangeEventType,
 } from "@/lib/orderEmail";
+import { normalizeTrackingUrl } from "@/lib/tracking";
 
 function getConfiguredCarrier(): string {
   if (typeof window !== "undefined") {
@@ -49,6 +50,7 @@ interface DbOrder {
   payment_method?: "cod" | "upi" | "card";
   payment_status?: "pending" | "collected" | "completed" | "failed" | "refunded";
   tracking_number?: string;
+  tracking_url?: string;
   carrier?: string;
   tracking_timeline?: { status: string; date: string; description: string }[];
   return_reason?: string;
@@ -89,10 +91,22 @@ function mapDbOrderToOrder(o: DbOrder, matchingLocal?: Order): Order {
     paymentStatus: o.payment_status || matchingLocal?.paymentStatus || "pending",
     status: o.status,
     createdAt: o.created_at,
-    trackingNumber:
-      o.tracking_number ||
-      matchingLocal?.trackingNumber ||
-      `RT${String(o.id || "").replace(/[^0-9]/g, "").padEnd(9, "4").slice(0, 9)}IN`,
+    trackingNumber: (() => {
+      const resolvedPayment = o.payment_status || matchingLocal?.paymentStatus || "pending";
+      const isPaid = resolvedPayment === "collected" || resolvedPayment === "completed";
+      if (!isPaid) return "";
+      return (
+        o.tracking_number ||
+        matchingLocal?.trackingNumber ||
+        `RT${String(o.id || "").replace(/[^0-9]/g, "").padEnd(9, "4").slice(0, 9)}IN`
+      );
+    })(),
+    trackingUrl: (() => {
+      const resolvedPayment = o.payment_status || matchingLocal?.paymentStatus || "pending";
+      const isPaid = resolvedPayment === "collected" || resolvedPayment === "completed";
+      if (!isPaid) return "";
+      return normalizeTrackingUrl(o.tracking_url || matchingLocal?.trackingUrl || "");
+    })(),
     carrier: o.carrier || matchingLocal?.carrier || getConfiguredCarrier(),
     trackingTimeline:
       Array.isArray(o.tracking_timeline) && o.tracking_timeline.length > 0
@@ -155,8 +169,13 @@ export const orderRepository = {
     const createdAt = new Date().toISOString();
     const status = "pending" as const;
 
-    // Create tracking details and timeline
-    const trackingNumber = "RT" + Math.floor(100000000 + Math.random() * 900000000) + "IN";
+    const paymentStatus = order.paymentStatus || "pending";
+    const isPaymentDone = paymentStatus === "collected" || paymentStatus === "completed";
+    // Tracking ID and tracking link only activate once payment is marked Done by Admin
+    const trackingNumber = isPaymentDone
+      ? order.trackingNumber || "RT" + Math.floor(100000000 + Math.random() * 900000000) + "IN"
+      : "";
+    const trackingUrl = isPaymentDone ? normalizeTrackingUrl(order.trackingUrl) : "";
     const carrier = order.carrier || getConfiguredCarrier();
     const trackingTimeline = [
       {
@@ -168,18 +187,19 @@ export const orderRepository = {
           hour: "2-digit",
           minute: "2-digit",
         }),
-        description: "Formulation order placed and confirmed.",
+        description: "Formulation order placed and awaiting payment confirmation.",
       },
     ];
 
     const newOrder: Order = {
       ...order,
       paymentMethod: order.paymentMethod || "cod",
-      paymentStatus: order.paymentStatus || "pending",
+      paymentStatus,
       id: orderId,
       createdAt,
       status,
       trackingNumber,
+      trackingUrl,
       carrier,
       trackingTimeline,
       refundStatus: "none",
@@ -216,7 +236,8 @@ export const orderRepository = {
         coupon_code: order.couponCode ?? null,
         payment_method: newOrder.paymentMethod,
         payment_status: newOrder.paymentStatus,
-        tracking_number: trackingNumber,
+        tracking_number: trackingNumber || null,
+        tracking_url: trackingUrl || null,
         carrier,
         tracking_timeline: trackingTimeline,
         refund_status: "none",
@@ -443,9 +464,30 @@ export const orderRepository = {
       ];
     }
 
+    const nextPaymentStatus = updates.paymentStatus ?? existing.paymentStatus ?? "pending";
+    const isNowPaid = nextPaymentStatus === "collected" || nextPaymentStatus === "completed";
+    const requestedTracking =
+      updates.trackingNumber !== undefined
+        ? updates.trackingNumber.trim()
+        : (existing.trackingNumber || "").trim();
+    const resolvedTrackingNumber = isNowPaid
+      ? requestedTracking || "RT" + Math.floor(100000000 + Math.random() * 900000000) + "IN"
+      : "";
+    const requestedTrackingUrl =
+      updates.trackingUrl !== undefined
+        ? normalizeTrackingUrl(updates.trackingUrl)
+        : normalizeTrackingUrl(existing.trackingUrl);
+    const resolvedTrackingUrl = isNowPaid ? requestedTrackingUrl : "";
+
+    const effectiveUpdates: Partial<Order> = {
+      ...updates,
+      trackingNumber: resolvedTrackingNumber,
+      trackingUrl: resolvedTrackingUrl,
+    };
+
     const updatedOrder: Order = {
       ...existing,
-      ...updates,
+      ...effectiveUpdates,
       trackingTimeline: nextTimeline,
     };
 
@@ -459,7 +501,12 @@ export const orderRepository = {
     try {
       const dbUpdates: Record<string, unknown> = {};
       if (updates.status !== undefined) dbUpdates.status = updates.status;
-      if (updates.trackingNumber !== undefined) dbUpdates.tracking_number = updates.trackingNumber;
+      if (effectiveUpdates.trackingNumber !== undefined) {
+        dbUpdates.tracking_number = effectiveUpdates.trackingNumber || null;
+      }
+      if (effectiveUpdates.trackingUrl !== undefined) {
+        dbUpdates.tracking_url = effectiveUpdates.trackingUrl || null;
+      }
       if (updates.carrier !== undefined) dbUpdates.carrier = updates.carrier;
       if (nextTimeline) dbUpdates.tracking_timeline = nextTimeline;
       if (updates.paymentStatus !== undefined) dbUpdates.payment_status = updates.paymentStatus;
@@ -470,8 +517,12 @@ export const orderRepository = {
 
       if (Object.keys(dbUpdates).length > 0) {
         const { error } = await supabase.from("orders").update(dbUpdates).eq("id", orderId);
-        if (error && /column|schema cache/i.test(error.message || "") && updates.status) {
-          await supabase.from("orders").update({ status: updates.status }).eq("id", orderId);
+        if (error && /column|schema cache/i.test(error.message || "")) {
+          const { tracking_url: _omitted, ...withoutTrackingUrl } = dbUpdates;
+          const retry = await supabase.from("orders").update(withoutTrackingUrl).eq("id", orderId);
+          if (retry.error && updates.status) {
+            await supabase.from("orders").update({ status: updates.status }).eq("id", orderId);
+          }
         }
       }
       if (updates.paymentStatus && isConfigured) {

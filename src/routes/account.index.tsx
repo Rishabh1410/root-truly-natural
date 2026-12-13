@@ -27,7 +27,7 @@ function Overview() {
 
   if (loading) {
     return (
-      <div className="bg-charcoal p-10 lg:p-14 flex items-center justify-center min-h-[350px]">
+      <div className="bg-charcoal p-5 sm:p-10 lg:p-14 flex items-center justify-center min-h-[280px] sm:min-h-[350px]">
         <div className="text-center">
           <p className="eyebrow animate-pulse">Obtaining secure session...</p>
         </div>
@@ -39,7 +39,7 @@ function Overview() {
   if (user) {
     if (adminView === "admin" && user.role === "admin") {
       return (
-        <div className="bg-charcoal p-10 lg:p-14 animate-fade-in">
+        <div className="bg-charcoal p-4 sm:p-8 lg:p-14 animate-fade-in">
           <Suspense
             fallback={
               <div className="text-center py-24 eyebrow animate-pulse">
@@ -62,10 +62,10 @@ function Overview() {
       : "Recently joined";
 
     return (
-      <div className="bg-charcoal p-10 lg:p-14 space-y-10 animate-fade-in">
+      <div className="bg-charcoal p-5 sm:p-10 lg:p-14 space-y-8 sm:space-y-10 animate-fade-in">
         <div>
-          <p className="eyebrow mb-6">Profile overview</p>
-          <h2 className="font-display text-4xl text-bone mb-2">
+          <p className="eyebrow mb-4 sm:mb-6">Profile overview</p>
+          <h2 className="font-display text-3xl sm:text-4xl text-bone mb-2 break-words">
             Hello, {user.fullName || user.email.split("@")[0]}.
           </h2>
           <p className="text-bone/55 text-xs tracking-wider">

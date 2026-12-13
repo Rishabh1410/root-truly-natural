@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { COMPANY_DETAILS } from "@/lib/constants";
+import { ADMIN_EMAIL, COMPANY_DETAILS } from "@/lib/constants";
 
 interface EmailVaultSecrets {
   resendApiKey?: string;
@@ -7,11 +7,71 @@ interface EmailVaultSecrets {
   emailWebhookUrl?: string;
 }
 
+async function readLocalDotEnv(): Promise<Record<string, string>> {
+  try {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const envPath = path.resolve(process.cwd(), ".env");
+    if (!fs.existsSync(envPath)) return {};
+    const raw = fs.readFileSync(envPath, "utf8");
+    const parsed: Record<string, string> = {};
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eq = trimmed.indexOf("=");
+      if (eq === -1) continue;
+      const key = trimmed.slice(0, eq).trim();
+      let val = trimmed.slice(eq + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      parsed[key] = val;
+    }
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
 interface PublicContactEmailConfig {
   email?: string;
   notificationEmail?: string;
   emailNotificationsEnabled?: boolean;
   emailSenderAddress?: string;
+}
+
+async function verifyAdminAccessToken(request: Request): Promise<boolean> {
+  const supabaseUrl = process.env?.SUPABASE_URL || process.env?.VITE_SUPABASE_URL;
+  const anonKey = process.env?.SUPABASE_ANON_KEY || process.env?.VITE_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !anonKey) return true; // test/local mock mode
+
+  const authHeader = request.headers.get("authorization") || "";
+  if (!authHeader.toLowerCase().startsWith("bearer ")) return false;
+
+  try {
+    const base = supabaseUrl.replace(/\/+$/, "");
+    const userRes = await fetch(`${base}/auth/v1/user`, {
+      headers: { apikey: anonKey, Authorization: authHeader },
+    });
+    if (!userRes.ok) return false;
+    const userData = (await userRes.json()) as { id?: string; email?: string };
+    const cleanEmail = (userData?.email || "").trim().toLowerCase();
+    if (!userData?.id || !cleanEmail) return false;
+    if (cleanEmail === ADMIN_EMAIL) return true;
+
+    const profRes = await fetch(
+      `${base}/rest/v1/profiles?id=eq.${encodeURIComponent(userData.id)}&select=role`,
+      { headers: { apikey: anonKey, Authorization: authHeader } },
+    );
+    if (!profRes.ok) return false;
+    const rows = (await profRes.json()) as { role?: string }[];
+    return rows?.[0]?.role === "admin";
+  } catch {
+    return false;
+  }
 }
 
 async function fetchEmailVaultSecrets(): Promise<EmailVaultSecrets> {
@@ -80,44 +140,66 @@ async function handleEmailAlertRequest(request: Request): Promise<Response> {
       );
     }
 
-    const [vaultSecrets, publicConfig] = await Promise.all([
+    const [vaultSecrets, publicConfig, dotEnv] = await Promise.all([
       fetchEmailVaultSecrets(),
       fetchPublicEmailContactConfig(),
+      readLocalDotEnv(),
     ]);
 
-    if (publicConfig.emailNotificationsEnabled === false && !payload.to) {
+    const getEnv = (key: string): string =>
+      String(process.env?.[key] || dotEnv[key] || "").trim();
+
+    const isCustomerBill = payload.eventType === "customer_bill";
+    if (isCustomerBill) {
+      const authorizedAdmin = await verifyAdminAccessToken(request);
+      if (!authorizedAdmin) {
+        return Response.json(
+          { ok: false, error: "Admin authentication required to email customer bills." },
+          { status: 403 },
+        );
+      }
+    } else if (publicConfig.emailNotificationsEnabled === false && !payload.to) {
       return Response.json({ ok: false, error: "Order email notifications are disabled." });
     }
 
-    const recipientEmail = String(
-      payload.to ||
-        process.env?.ORDER_NOTIFICATION_EMAIL ||
+    const adminAlertEmail = String(
+      getEnv("ORDER_NOTIFICATION_EMAIL") ||
         publicConfig.notificationEmail ||
         publicConfig.email ||
         COMPANY_DETAILS.supportEmail,
     ).trim();
 
+    const recipientEmail = isCustomerBill
+      ? String(payload.to || payload.order?.email || "").trim()
+      : String(payload.to || adminAlertEmail).trim();
+
+    if (!recipientEmail) {
+      return Response.json({ ok: false, error: "Recipient email is missing." }, { status: 400 });
+    }
+
     const senderEmail = String(
       payload.fromEmail ||
-        process.env?.ORDER_EMAIL_FROM ||
+        getEnv("ORDER_EMAIL_FROM") ||
         publicConfig.emailSenderAddress ||
         "",
     ).trim();
 
     const resendKey = String(
-      payload.resendApiKey || process.env?.RESEND_API_KEY || vaultSecrets.resendApiKey || "",
+      payload.resendApiKey || getEnv("RESEND_API_KEY") || vaultSecrets.resendApiKey || "",
     ).trim();
 
     const brevoKey = String(
-      payload.brevoApiKey || process.env?.BREVO_API_KEY || vaultSecrets.brevoApiKey || "",
+      payload.brevoApiKey || getEnv("BREVO_API_KEY") || vaultSecrets.brevoApiKey || "",
     ).trim();
 
     const webhookUrl = String(
       payload.webhookUrl ||
-        process.env?.ORDER_EMAIL_WEBHOOK_URL ||
+        getEnv("ORDER_EMAIL_WEBHOOK_URL") ||
         vaultSecrets.emailWebhookUrl ||
         "",
     ).trim();
+
+    const webhookSecret = getEnv("ORDER_EMAIL_WEBHOOK_SECRET") || "root-mailer-2026";
 
     const customerReplyEmail =
       typeof payload.order?.email === "string" ? payload.order.email.trim() : "";
@@ -127,15 +209,17 @@ async function handleEmailAlertRequest(request: Request): Promise<Response> {
     // 1. Custom Email Webhook / Free Google Apps Script Gmail Mailer
     if (webhookUrl && /^https?:\/\//i.test(webhookUrl)) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const timer = setTimeout(() => controller.abort(), 15000);
       try {
         const res = await fetch(webhookUrl, {
           method: "POST",
           headers: { "content-type": "application/json" },
+          redirect: "follow",
           body: JSON.stringify({
+            secret: webhookSecret,
             to: recipientEmail,
             from: senderEmail || recipientEmail,
-            replyTo: customerReplyEmail || undefined,
+            replyTo: customerReplyEmail || recipientEmail,
             subject: payload.subject,
             html: payload.html,
             text: payload.text,
@@ -146,10 +230,35 @@ async function handleEmailAlertRequest(request: Request): Promise<Response> {
           }),
           signal: controller.signal,
         });
-        if (res.ok) {
+        const responseText = await res.text().catch(() => "");
+        const trimmedBody = responseText.trim();
+        let parsedJson: { ok?: boolean; error?: string } | null = null;
+        if (trimmedBody.startsWith("{")) {
+          try {
+            parsedJson = JSON.parse(trimmedBody) as { ok?: boolean; error?: string };
+          } catch {
+            parsedJson = null;
+          }
+        }
+
+        const isHtmlLoginOrError =
+          res.url.includes("accounts.google.com") ||
+          trimmedBody.startsWith("<!DOCTYPE") ||
+          trimmedBody.startsWith("<html");
+
+        if (res.ok && !isHtmlLoginOrError && (!parsedJson || parsedJson.ok !== false)) {
           return Response.json({ ok: true, provider: "webhook", to: recipientEmail });
         }
-        errors.push(`Webhook HTTP ${res.status}`);
+
+        if (res.url.includes("accounts.google.com") || isHtmlLoginOrError) {
+          errors.push(
+            "Webhook returned HTML/login page instead of JSON (ensure Google Apps Script Web App 'Who has access' is set to 'Anyone').",
+          );
+        } else if (parsedJson?.error) {
+          errors.push(`Webhook error: ${parsedJson.error}`);
+        } else {
+          errors.push(`Webhook HTTP ${res.status}`);
+        }
       } catch (err) {
         errors.push(`Webhook error: ${err instanceof Error ? err.message : "unknown"}`);
       } finally {

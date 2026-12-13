@@ -1,6 +1,7 @@
 import { Order } from "@/types";
 import { COMPANY_DETAILS } from "@/lib/constants";
-import { Mail, CheckCircle, Truck } from "lucide-react";
+import { Mail, CheckCircle, Truck, ExternalLink } from "lucide-react";
+import { normalizeTrackingUrl } from "@/lib/tracking";
 import { InvoiceItem } from "./OrderInvoiceView";
 
 interface OrderEmailPreviewProps {
@@ -9,6 +10,9 @@ interface OrderEmailPreviewProps {
 }
 
 export function OrderEmailPreview({ order, items }: OrderEmailPreviewProps) {
+  const isPaymentDone =
+    order.paymentStatus === "collected" || order.paymentStatus === "completed";
+  const activeTrackingUrl = isPaymentDone ? normalizeTrackingUrl(order.trackingUrl) : "";
   const displayItems: InvoiceItem[] =
     items && items.length > 0
       ? items
@@ -56,10 +60,28 @@ export function OrderEmailPreview({ order, items }: OrderEmailPreviewProps) {
             <span className="text-bone/50">Order Identifier:</span>
             <span className="text-bone font-medium">#{order.id.slice(0, 8).toUpperCase()}</span>
           </div>
-          {order.trackingNumber && (
+          {isPaymentDone && order.trackingNumber ? (
             <div className="flex justify-between">
               <span className="text-bone/50">Tracking Number:</span>
               <span className="text-emerald font-medium">{order.trackingNumber}</span>
+            </div>
+          ) : (
+            <div className="flex justify-between">
+              <span className="text-bone/50">Tracking Number:</span>
+              <span className="text-amber-400">Activates after payment done</span>
+            </div>
+          )}
+          {isPaymentDone && activeTrackingUrl && (
+            <div className="pt-2 flex justify-end">
+              <a
+                href={activeTrackingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald text-bone text-[10px] tracking-widest uppercase font-semibold"
+              >
+                <span>Track Order</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
           )}
           {order.carrier && (
@@ -75,11 +97,15 @@ export function OrderEmailPreview({ order, items }: OrderEmailPreviewProps) {
                 ? "UPI"
                 : order.paymentMethod === "card"
                   ? "Card"
-                  : "Cash on Delivery (COD)"}
+                  : "WhatsApp Payment"}
             </span>
           </div>
           <div className="flex justify-between border-t border-hairline/30 pt-2 text-bone font-semibold">
-            <span>{order.paymentMethod === "cod" ? "Amount Due on Delivery:" : "Total Settled:"}</span>
+            <span>
+              {order.paymentStatus === "collected" || order.paymentStatus === "completed"
+                ? "Total Paid:"
+                : "Amount Due:"}
+            </span>
             <span>₹{order.totalAmount.toLocaleString("en-IN")}</span>
           </div>
         </div>

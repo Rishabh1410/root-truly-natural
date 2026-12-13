@@ -9,10 +9,10 @@ export function SiteFooter() {
   const brandName = settings.brandName || "Root";
 
   return (
-    <footer className="bg-ink border-t border-hairline mt-32">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12 py-20">
-        <div className="grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+    <footer className="bg-ink border-t border-hairline mt-16 sm:mt-32">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 py-14 sm:py-20">
+        <div className="grid grid-cols-2 gap-10 lg:gap-14 lg:grid-cols-12">
+          <div className="col-span-2 lg:col-span-4">
             <img
               src={media.logoUrl || ASSETS.logo}
               alt={brandName}
@@ -72,9 +72,9 @@ export function SiteFooter() {
 
         <div className="hairline my-14" />
 
-        <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between text-xs text-bone/50">
+        <div className="flex flex-col md:flex-row gap-4 sm:gap-6 items-start md:items-center justify-between text-xs text-bone/50">
           <p>© {new Date().getFullYear()} {brandName} — Truly Natural. All rights reserved.</p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-4 sm:gap-6">
             <a
               href={settings.instagramUrl}
               target="_blank"
@@ -83,7 +83,7 @@ export function SiteFooter() {
             >
               Instagram
             </a>
-            <a href={`mailto:${settings.email}`} className="link-underline">
+            <a href={`mailto:${settings.email}`} className="link-underline break-all">
               {settings.email}
             </a>
           </div>

@@ -6,12 +6,12 @@ export function Story() {
   const copy = useHomepageCopy();
 
   return (
-    <section className="bg-ink py-28 lg:py-40">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12 grid lg:grid-cols-12 gap-12 lg:gap-20 items-center">
+    <section className="bg-ink py-20 sm:py-28 lg:py-40">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-20 items-center">
         <div className="lg:col-span-5">
           <Reveal>
-            <p className="eyebrow mb-6">{copy.storyEyebrow}</p>
-            <h2 className="font-display text-5xl md:text-6xl text-bone leading-[1.04]">
+            <p className="eyebrow mb-4 sm:mb-6">{copy.storyEyebrow}</p>
+            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.04]">
               {copy.storyTitlePrefix}{" "}
               <em className="text-emerald not-italic">{copy.storyTitleAccent}</em>
             </h2>

@@ -9,15 +9,15 @@ export function Film() {
   const copy = useHomepageCopy();
 
   return (
-    <section className="bg-ink py-28 lg:py-40">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12">
-        <div className="grid lg:grid-cols-12 gap-10 mb-14">
+    <section className="bg-ink py-20 sm:py-28 lg:py-40">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 mb-10 sm:mb-14">
           <div className="lg:col-span-6">
             <Reveal>
-              <p className="eyebrow mb-6">{copy.filmEyebrow}</p>
+              <p className="eyebrow mb-4 sm:mb-6">{copy.filmEyebrow}</p>
             </Reveal>
             <Reveal delay={100}>
-              <h2 className="font-display text-5xl md:text-6xl text-bone leading-[1.04]">
+              <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.04]">
                 {copy.filmTitle}
               </h2>
             </Reveal>

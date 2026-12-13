@@ -13,8 +13,8 @@ export function FeaturedVideosList() {
   if (videos.length === 0) return null;
 
   return (
-    <section className="bg-ink pb-28 lg:pb-40">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12">
+    <section className="bg-ink pb-20 sm:pb-28 lg:pb-40">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
         <Reveal>
           <p className="eyebrow text-bone/45 mb-10 uppercase tracking-[0.24em]">Video Rituals</p>
         </Reveal>

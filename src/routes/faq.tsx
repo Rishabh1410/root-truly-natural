@@ -85,15 +85,15 @@ function FAQ() {
   const settings = useContactSettings();
   const sections = getSections(settings.email);
   return (
-    <div className="pt-32 pb-32">
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32">
       <FAQPageSchema />
-      <header className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-20">
-        <Breadcrumbs items={[{ label: "FAQ" }]} dark className="mb-8" />
+      <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-12 sm:mb-20">
+        <Breadcrumbs items={[{ label: "FAQ" }]} dark className="mb-6 sm:mb-8" />
         <Reveal>
-          <p className="eyebrow mb-6">Help</p>
+          <p className="eyebrow mb-4 sm:mb-6">Help</p>
         </Reveal>
         <Reveal delay={100}>
-          <h1 className="font-display text-6xl md:text-7xl lg:text-9xl text-bone leading-[0.98] max-w-5xl">
+          <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-bone leading-[1.02] sm:leading-[0.98] max-w-5xl">
             Quietly answered.
           </h1>
         </Reveal>

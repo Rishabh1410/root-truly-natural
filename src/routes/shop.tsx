@@ -99,14 +99,14 @@ function Shop() {
   };
 
   return (
-    <div className="pt-32 pb-32">
-      <header className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-12">
-        <Breadcrumbs items={[{ label: "Shop" }]} dark className="mb-8" />
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32">
+      <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-10 sm:mb-12">
+        <Breadcrumbs items={[{ label: "Shop" }]} dark className="mb-6 sm:mb-8" />
         <Reveal>
-          <p className="eyebrow mb-6">The Collection</p>
+          <p className="eyebrow mb-4 sm:mb-6">The Collection</p>
         </Reveal>
         <Reveal delay={100}>
-          <h1 className="font-display text-5xl md:text-6xl lg:text-7xl text-bone leading-[1.05] max-w-3xl">
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-bone leading-[1.05] max-w-3xl">
             Everything we make, made with care.
           </h1>
         </Reveal>
@@ -202,7 +202,7 @@ function Shop() {
         </div>
       ) : (
         <>
-          <div className="mx-auto max-w-[1500px] px-6 lg:px-12 grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
             {products.map((p, i) => (
               <Reveal key={p.slug} delay={i * 50}>
                 <ProductCard product={p} large />
@@ -230,7 +230,7 @@ function Shop() {
 
           {/* Elegant Minimalist Pagination */}
           {totalPages > 1 && (
-            <div className="mx-auto max-w-[1500px] px-6 lg:px-12 mt-16 pt-8 border-t border-hairline flex items-center justify-between">
+            <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mt-14 sm:mt-16 pt-8 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
               <button
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
                 disabled={page === 1}

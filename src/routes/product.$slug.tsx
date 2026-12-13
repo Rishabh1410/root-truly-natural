@@ -174,21 +174,21 @@ function ProductPage() {
   };
 
   return (
-    <div className="pt-28">
+    <div className="pt-8 sm:pt-12 pb-16 sm:pb-24">
       <ProductSchema productSlug={product.slug} />
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-8">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-6 sm:mb-8">
         <Breadcrumbs items={[{ label: "Shop", to: "/shop" }, { label: product.name }]} dark />
       </div>
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-8 lg:gap-16">
         {/* Gallery */}
-        <div className="lg:col-span-7">
-          <div className="grid grid-cols-[80px_1fr] gap-4">
-            <div className="flex lg:flex-col gap-3 order-2 lg:order-1">
+        <div className="lg:col-span-7 min-w-0">
+          <div className="grid grid-cols-1 lg:grid-cols-[80px_1fr] gap-4">
+            <div className="flex lg:flex-col gap-3 order-2 lg:order-1 overflow-x-auto pb-1 lg:pb-0">
               {gallery.map((src, i) => (
                 <button
                   key={i}
                   onClick={() => setActiveImage(i)}
-                  className={`aspect-square w-20 overflow-hidden border ${activeImage === i ? "border-emerald" : "border-hairline opacity-60 hover:opacity-100"}`}
+                  className={`aspect-square w-16 sm:w-20 shrink-0 overflow-hidden border ${activeImage === i ? "border-emerald" : "border-hairline opacity-60 hover:opacity-100"}`}
                 >
                   <img
                     src={src || ASSETS.collection}
@@ -233,11 +233,11 @@ function ProductPage() {
         </div>
 
         {/* Detail */}
-        <aside className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+        <aside className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start min-w-0">
           <Link to="/shop" className="eyebrow text-bone/55 hover:text-bone">
             ← Shop
           </Link>
-          <h1 className="font-display text-5xl md:text-6xl text-bone leading-[1.04] mt-6">
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.04] mt-5 sm:mt-6">
             {product.name}
           </h1>
           <p className="text-bone/55 mt-3 italic">{product.tagline}</p>
@@ -354,8 +354,8 @@ function ProductPage() {
             {wishHas ? "✓ Saved to Wishlist" : "Add to Wishlist"}
           </button>
 
-          <div className="mt-12">
-            <div className="flex gap-6 flex-wrap border-b border-hairline">
+          <div className="mt-10 sm:mt-12">
+            <div className="flex flex-wrap gap-x-5 sm:gap-x-6 gap-y-2 border-b border-hairline">
               {(
                 [
                   ["ingredients", "Ingredients"],
@@ -368,24 +368,24 @@ function ProductPage() {
                 <button
                   key={k}
                   onClick={() => setTab(k)}
-                  className={`pb-3 text-[11px] tracking-[0.24em] uppercase transition-colors ${tab === k ? "text-bone border-b border-emerald -mb-px" : "text-bone/45 hover:text-bone/80"}`}
+                  className={`pb-2.5 whitespace-nowrap text-[11px] tracking-[0.2em] sm:tracking-[0.24em] uppercase transition-colors ${tab === k ? "text-bone border-b border-emerald -mb-px" : "text-bone/45 hover:text-bone/80"}`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            <div className="py-8 min-h-[180px]">{tabContent[tab]}</div>
+            <div className="py-6 sm:py-8 min-h-[160px]">{tabContent[tab]}</div>
           </div>
         </aside>
       </div>
 
       {/* Reviews */}
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mt-32">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mt-20 sm:mt-32">
         <Reveal>
-          <p className="eyebrow mb-6">Reviews</p>
+          <p className="eyebrow mb-4 sm:mb-6">Reviews</p>
         </Reveal>
         <Reveal delay={100}>
-          <h2 className="font-display text-4xl md:text-5xl text-bone mb-12">
+          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-bone mb-8 sm:mb-12">
             What people are saying.
           </h2>
         </Reveal>
@@ -395,21 +395,21 @@ function ProductPage() {
             { q: "Replaced three bottles on my shelf.", n: "Meera S." },
             { q: "Honest products. You can smell the difference.", n: "Kabir J." },
           ].map((r) => (
-            <div key={r.n} className="bg-ink p-10">
-              <p className="font-display text-2xl text-bone leading-snug">“{r.q}”</p>
-              <p className="eyebrow mt-6">— {r.n}</p>
+            <div key={r.n} className="bg-ink p-6 sm:p-10">
+              <p className="font-display text-xl sm:text-2xl text-bone leading-snug">“{r.q}”</p>
+              <p className="eyebrow mt-5 sm:mt-6">— {r.n}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto max-w-[1100px] px-6 lg:px-12 mt-32">
+      <section className="mx-auto max-w-[1100px] px-4 sm:px-6 lg:px-12 mt-20 sm:mt-32">
         <Reveal>
-          <p className="eyebrow mb-6">Product FAQ</p>
+          <p className="eyebrow mb-4 sm:mb-6">Product FAQ</p>
         </Reveal>
         <Reveal delay={100}>
-          <h2 className="font-display text-4xl md:text-5xl text-bone mb-12">Quietly answered.</h2>
+          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-bone mb-8 sm:mb-12">Quietly answered.</h2>
         </Reveal>
         <div className="divide-y divide-hairline border-y border-hairline">
           {[
@@ -430,10 +430,10 @@ function ProductPage() {
               a: "Glass bottles wrapped in recyclable kraft, dispatched within 48 hours of order.",
             },
           ].map((f) => (
-            <details key={f.q} className="group py-6">
-              <summary className="flex justify-between items-center cursor-pointer list-none">
-                <span className="font-display text-2xl text-bone">{f.q}</span>
-                <span className="text-emerald text-2xl transition-transform group-open:rotate-45">
+            <details key={f.q} className="group py-5 sm:py-6">
+              <summary className="flex justify-between items-center gap-4 cursor-pointer list-none">
+                <span className="font-display text-xl sm:text-2xl text-bone">{f.q}</span>
+                <span className="text-emerald text-2xl transition-transform group-open:rotate-45 shrink-0">
                   +
                 </span>
               </summary>
@@ -445,11 +445,11 @@ function ProductPage() {
 
       {/* Related */}
       {related.length > 0 && (
-        <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mt-32">
+        <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mt-20 sm:mt-32">
           <Reveal>
             <p className="eyebrow mb-6">You may also like</p>
           </Reveal>
-          <div className="grid md:grid-cols-2 gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10">
             {related.map((p) => (
               <ProductCard key={p.slug} product={p} large />
             ))}
@@ -458,9 +458,9 @@ function ProductPage() {
       )}
 
       {recent.length > 0 && (
-        <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mt-32 mb-16">
+        <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mt-20 sm:mt-32 mb-12 sm:mb-16">
           <p className="eyebrow mb-6">Recently viewed</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
             {recent.map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}

@@ -60,6 +60,7 @@ export function AnalyticsSuite() {
   // Edit fields for Selected Order
   const [editStatus, setEditStatus] = useState<Order["status"]>("pending");
   const [editTrackingNum, setEditTrackingNum] = useState("");
+  const [editTrackingUrl, setEditTrackingUrl] = useState("");
   const [editCarrier, setEditCarrier] = useState("");
   const [editRefundStatus, setEditRefundStatus] = useState<Order["refundStatus"]>("none");
 
@@ -231,6 +232,7 @@ export function AnalyticsSuite() {
     setSelectedOrder(order);
     setEditStatus(order.status);
     setEditTrackingNum(order.trackingNumber || "");
+    setEditTrackingUrl(order.trackingUrl || "");
     setEditCarrier(order.carrier || "");
     setEditRefundStatus(order.refundStatus || "none");
     setShowOrderModal(true);
@@ -268,6 +270,7 @@ export function AnalyticsSuite() {
     const updates: Partial<Order> = {
       status: editStatus,
       trackingNumber: editTrackingNum,
+      trackingUrl: editTrackingUrl,
       carrier: editCarrier,
       refundStatus: editRefundStatus,
       trackingTimeline: timelineUpdates,
@@ -784,7 +787,7 @@ export function AnalyticsSuite() {
                 </label>
 
                 {/* Carrier and Tracking inputs */}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className="block">
                     <span className="eyebrow text-bone/55 block mb-1">Carrier Agency</span>
                     <input
@@ -796,7 +799,7 @@ export function AnalyticsSuite() {
                     />
                   </label>
                   <label className="block">
-                    <span className="eyebrow text-bone/55 block mb-1">Waybill tracking #</span>
+                    <span className="eyebrow text-bone/55 block mb-1">Waybill tracking ID #</span>
                     <input
                       type="text"
                       value={editTrackingNum}
@@ -806,6 +809,17 @@ export function AnalyticsSuite() {
                     />
                   </label>
                 </div>
+
+                <label className="block">
+                  <span className="eyebrow text-bone/55 block mb-1">Tracking Link (URL)</span>
+                  <input
+                    type="url"
+                    value={editTrackingUrl}
+                    onChange={(e) => setEditTrackingUrl(e.target.value)}
+                    placeholder="https://www.delhivery.com/track/package/..."
+                    className="w-full bg-transparent border-b border-hairline focus:border-emerald outline-none py-1.5 text-bone font-mono"
+                  />
+                </label>
 
                 {/* Refund Status */}
                 <label className="block">

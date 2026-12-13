@@ -86,7 +86,7 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
 
       {/* Primary Tab Navigation */}
       <div className="border-b border-hairline">
-        <nav className="flex flex-wrap -mb-px gap-x-2 gap-y-2 pb-4">
+        <nav className="flex overflow-x-auto sm:flex-wrap no-scrollbar -mb-px gap-2 pb-4">
           {tabItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -94,7 +94,7 @@ export function AdminDashboard({ onBack }: AdminDashboardProps) {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id as AdminTab)}
-                className={`flex items-center gap-2 px-4 py-2 text-[10px] tracking-widest uppercase border transition-all duration-300 ${
+                className={`flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 text-[10px] tracking-widest uppercase border transition-all duration-300 ${
                   isActive
                     ? "bg-bone text-charcoal border-bone font-medium"
                     : "border-hairline text-bone/60 hover:text-bone hover:border-bone/35"

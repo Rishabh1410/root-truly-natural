@@ -93,18 +93,18 @@ function WishlistPage() {
   }
 
   return (
-    <div className="pt-32 pb-32 bg-ink min-h-screen">
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32 bg-ink min-h-screen">
       {/* Header section */}
-      <header className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-16">
+      <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-10 sm:mb-16">
         <Reveal>
-          <div className="flex items-center gap-2 mb-6">
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
             <Bookmark className="w-4 h-4 text-emerald" />
             <p className="eyebrow">Curated Collection</p>
           </div>
         </Reveal>
         <Reveal delay={100}>
           <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-4">
-            <h1 className="font-display text-5xl md:text-7xl text-bone leading-[1.02]">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-bone leading-[1.02]">
               Your Wishlist.
             </h1>
             <p className="text-[10px] tracking-widest uppercase text-bone/40">
@@ -128,7 +128,7 @@ function WishlistPage() {
       </header>
 
       {/* Main Wishlist items */}
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-24">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-16 sm:mb-24">
         {saved.length === 0 ? (
           <div className="text-center py-20 max-w-md mx-auto border border-dashed border-hairline p-8 bg-charcoal/20">
             <Heart className="w-10 h-10 text-bone/25 mx-auto mb-6 stroke-[1.2]" />

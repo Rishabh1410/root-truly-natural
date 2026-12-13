@@ -12,12 +12,14 @@ import {
   HomepageSectionVisibility,
   ContactSettings,
   SaleConfig,
+  ShippingConfig,
   AdminPermissionEntry,
   HomepageCopy,
 } from "@/types";
 import { ASSETS, normalizeAssetUrl, testimonials as defaultTestimonials } from "@/data/products";
 import { ADMIN_EMAIL, COMPANY_DETAILS } from "@/lib/constants";
 import { supabase, isConfigured } from "@/lib/supabase";
+import { validateCouponEligibility } from "@/lib/coupons";
 
 // Helper keys for local storage
 const KEYS = {
@@ -34,23 +36,38 @@ const KEYS = {
   SECTION_VISIBILITY: "root-admin-section-visibility",
   CONTACT_SETTINGS: "root-admin-contact-settings",
   SALE_CONFIG: "root-admin-sale-config",
+  SHIPPING_CONFIG: "root-admin-shipping-config",
   ADMIN_PERMISSIONS: "root-admin-permissions",
   HOMEPAGE_COPY: "root-admin-homepage-copy",
 };
 
 // Initial Seed Data
 const DEFAULT_COUPONS: Coupon[] = [
-  { code: "ROOT20", type: "percentage", value: 20, isActive: true, usageCount: 42, maxUses: 100 },
-  { code: "ROOT10", type: "percentage", value: 10, isActive: true, usageCount: 12, maxUses: 250 },
+  { code: "ROOT20", type: "percentage", target: "order", value: 20, isActive: true, usageCount: 42, maxUses: 100 },
+  { code: "ROOT10", type: "percentage", target: "order", value: 10, isActive: true, usageCount: 12, maxUses: 250 },
   {
     code: "SINCERE500",
     type: "flat",
+    target: "order",
     value: 500,
     isActive: true,
     usageCount: 18,
     minOrderAmount: 2000,
   },
-  { code: "GLOW10", type: "percentage", value: 10, isActive: false, usageCount: 154 },
+  {
+    code: "FREEDEL",
+    type: "percentage",
+    target: "shipping",
+    value: 100,
+    isActive: true,
+    usageCount: 0,
+    maxUses: 500,
+    minOrderAmount: 599,
+    minQuantity: 2,
+    conditionLogic: "any",
+    applyToExpress: false,
+  },
+  { code: "GLOW10", type: "percentage", target: "order", value: 10, isActive: false, usageCount: 154 },
 ];
 
 const DEFAULT_TESTIMONIALS: Testimonial[] = defaultTestimonials.map((t, idx) => ({
@@ -251,6 +268,13 @@ export const DEFAULT_SALE_CONFIG: SaleConfig = {
   ctaLink: "/shop",
 };
 
+export const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
+  deliveryFee: 0,
+  freeThreshold: 0,
+  expressEnabled: false,
+  expressFee: 0,
+};
+
 export const DEFAULT_ADMIN_PERMISSIONS: AdminPermissionEntry[] = [
   {
     email: ADMIN_EMAIL,
@@ -430,7 +454,11 @@ export const adminService = {
         code: upperCode,
         discount_type: cleanCoupon.type === "percentage" ? "percentage" : "fixed_amount",
         discount_value: cleanCoupon.value,
+        discount_target: cleanCoupon.target === "shipping" ? "shipping" : "order",
         min_order_amount: cleanCoupon.minOrderAmount ?? 0,
+        min_quantity: cleanCoupon.minQuantity ?? 0,
+        condition_logic: cleanCoupon.conditionLogic === "any" ? "any" : "all",
+        apply_to_express: Boolean(cleanCoupon.applyToExpress),
         max_uses: cleanCoupon.maxUses ?? null,
         uses_count: cleanCoupon.usageCount ?? 0,
         is_active: cleanCoupon.isActive,
@@ -446,13 +474,29 @@ export const adminService = {
           .maybeSingle(),
       )
         .then(async ({ data: existing }) => {
+          const {
+            discount_target: _dt,
+            min_quantity: _mq,
+            condition_logic: _cl,
+            apply_to_express: _ae,
+            ...legacyPayload
+          } = dbPayload;
           if (existing && (existing as { id?: string }).id) {
-            await supabase
+            const { error } = await supabase
               .from("coupons")
               .update(dbPayload)
               .eq("id", (existing as { id: string }).id);
+            if (error && /column|schema cache/i.test(error.message || "")) {
+              await supabase
+                .from("coupons")
+                .update(legacyPayload)
+                .eq("id", (existing as { id: string }).id);
+            }
           } else {
-            await supabase.from("coupons").insert(dbPayload);
+            const { error } = await supabase.from("coupons").insert(dbPayload);
+            if (error && /column|schema cache/i.test(error.message || "")) {
+              await supabase.from("coupons").insert(legacyPayload);
+            }
           }
         })
         .catch((err) => console.warn("[Admin Service] Coupon Supabase sync warning:", err));
@@ -476,22 +520,9 @@ export const adminService = {
   validateCoupon(
     code: string,
     orderAmount: number,
+    totalQuantity: number = 1,
   ): { valid: boolean; coupon?: Coupon; error?: string } {
-    const list = this.getCoupons();
-    const coupon = list.find((c) => c.code.toUpperCase() === code.toUpperCase() && c.isActive);
-    if (!coupon) {
-      return { valid: false, error: "Discount code is invalid or has expired." };
-    }
-    if (coupon.minOrderAmount && orderAmount < coupon.minOrderAmount) {
-      return {
-        valid: false,
-        error: `Minimum order of ₹${coupon.minOrderAmount} is required for this discount.`,
-      };
-    }
-    if (coupon.maxUses && coupon.usageCount >= coupon.maxUses) {
-      return { valid: false, error: "This coupon code has reached its maximum use limit." };
-    }
-    return { valid: true, coupon };
+    return validateCouponEligibility(this.getCoupons(), code, orderAmount, totalQuantity);
   },
 
   incrementCouponUsage(code: string): void {
@@ -800,6 +831,30 @@ export const adminService = {
     emitCmsEvent("root-sale-change", config);
     syncHomepageContentKey("sale_config", config);
     return config;
+  },
+
+  // --- SINGLE ORDER DELIVERY FEE CONFIG ---
+  getShippingConfig(): ShippingConfig {
+    const saved = this.get<Partial<ShippingConfig>>(KEYS.SHIPPING_CONFIG, DEFAULT_SHIPPING_CONFIG);
+    return {
+      deliveryFee: Math.max(0, Number(saved?.deliveryFee ?? 0)),
+      freeThreshold: Math.max(0, Number(saved?.freeThreshold ?? 0)),
+      expressEnabled: Boolean(saved?.expressEnabled),
+      expressFee: Math.max(0, Number(saved?.expressFee ?? 0)),
+    };
+  },
+
+  saveShippingConfig(config: ShippingConfig): ShippingConfig {
+    const clean: ShippingConfig = {
+      deliveryFee: Math.max(0, Number(config.deliveryFee || 0)),
+      freeThreshold: Math.max(0, Number(config.freeThreshold || 0)),
+      expressEnabled: Boolean(config.expressEnabled),
+      expressFee: Boolean(config.expressEnabled) ? Math.max(0, Number(config.expressFee || 0)) : 0,
+    };
+    this.set(KEYS.SHIPPING_CONFIG, clean);
+    emitCmsEvent("root-shipping-change", clean);
+    syncHomepageContentKey("shipping_config", clean);
+    return clean;
   },
 
   // --- INSTAGRAM CONFIG ---
@@ -1378,19 +1433,42 @@ export const adminService = {
         .select("*")
         .is("deleted_at", null);
       if (!error && data && data.length > 0) {
-        const mapped: Coupon[] = (data as Record<string, unknown>[]).map((c) => ({
-          code: String(c.code || ""),
-          type: c.discount_type === "fixed_amount" ? "flat" : "percentage",
-          value: Number(c.discount_value ?? 0),
-          isActive: Boolean(c.is_active),
-          usageCount: Number(c.uses_count ?? 0),
-          maxUses: c.max_uses !== null && c.max_uses !== undefined ? Number(c.max_uses) : undefined,
-          minOrderAmount:
-            c.min_order_amount !== null && c.min_order_amount !== undefined
-              ? Number(c.min_order_amount)
-              : undefined,
-          expiresAt: c.end_date ? String(c.end_date) : undefined,
-        }));
+        const localMap = new Map(local.map((c) => [c.code.toUpperCase(), c]));
+        const mapped: Coupon[] = (data as Record<string, unknown>[]).map((c) => {
+          const code = String(c.code || "").toUpperCase();
+          const prev = localMap.get(code);
+          return {
+            code,
+            type: c.discount_type === "fixed_amount" ? "flat" : "percentage",
+            target:
+              c.discount_target === "shipping"
+                ? "shipping"
+                : c.discount_target === "order"
+                  ? "order"
+                  : prev?.target || "order",
+            value: Number(c.discount_value ?? 0),
+            isActive: Boolean(c.is_active),
+            usageCount: Number(c.uses_count ?? 0),
+            maxUses: c.max_uses !== null && c.max_uses !== undefined ? Number(c.max_uses) : undefined,
+            minOrderAmount:
+              c.min_order_amount !== null &&
+              c.min_order_amount !== undefined &&
+              Number(c.min_order_amount) > 0
+                ? Number(c.min_order_amount)
+                : undefined,
+            minQuantity:
+              c.min_quantity !== null && c.min_quantity !== undefined && Number(c.min_quantity) > 0
+                ? Number(c.min_quantity)
+                : prev?.minQuantity,
+            conditionLogic:
+              c.condition_logic === "any" || c.condition_logic === "all"
+                ? (c.condition_logic as "all" | "any")
+                : prev?.conditionLogic,
+            applyToExpress:
+              typeof c.apply_to_express === "boolean" ? c.apply_to_express : prev?.applyToExpress,
+            expiresAt: c.end_date ? String(c.end_date) : undefined,
+          };
+        });
         this.set(KEYS.COUPONS, mapped);
         return mapped;
       }
@@ -1503,6 +1581,9 @@ export const adminService = {
           } else if (row.key === "sale_config" && row.content) {
             this.set(KEYS.SALE_CONFIG, row.content);
             emitCmsEvent("root-sale-change", row.content);
+          } else if (row.key === "shipping_config" && row.content) {
+            this.set(KEYS.SHIPPING_CONFIG, row.content);
+            emitCmsEvent("root-shipping-change", row.content);
           } else if (row.key === "homepage_copy" && row.content) {
             this.set(KEYS.HOMEPAGE_COPY, row.content);
             emitCmsEvent("root-homepage-copy-change", row.content);

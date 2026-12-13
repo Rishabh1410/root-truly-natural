@@ -35,7 +35,7 @@ export function Breadcrumbs({ items = [], className = "", dark = false }: Breadc
 
       <nav
         aria-label="Breadcrumb"
-        className={`flex items-center space-x-2 font-mono text-[9px] tracking-[0.2em] uppercase select-none ${
+        className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] tracking-[0.2em] uppercase select-none ${
           dark ? "text-bone/40" : "text-ink/40"
         } ${className}`}
       >

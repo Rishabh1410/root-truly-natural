@@ -7,8 +7,8 @@ export function Sustainability() {
   const copy = useHomepageCopy();
 
   return (
-    <section className="bg-ink py-28 lg:py-40">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12 grid lg:grid-cols-12 gap-12 items-center">
+    <section className="bg-ink py-20 sm:py-28 lg:py-40">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <Reveal as="div" className="lg:col-span-6">
           <div className="relative w-full overflow-hidden">
             <img
@@ -22,10 +22,10 @@ export function Sustainability() {
         </Reveal>
         <div className="lg:col-span-5 lg:col-start-8">
           <Reveal>
-            <p className="eyebrow mb-6">{copy.sustainabilityEyebrow}</p>
+            <p className="eyebrow mb-4 sm:mb-6">{copy.sustainabilityEyebrow}</p>
           </Reveal>
           <Reveal delay={100}>
-            <h2 className="font-display text-5xl md:text-6xl text-bone leading-[1.04] mb-10">
+            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.04] mb-8 sm:mb-10">
               {copy.sustainabilityTitle}
             </h2>
           </Reveal>

@@ -19,15 +19,15 @@ export function Featured() {
   }, []);
 
   return (
-    <section className="bg-ink pb-32">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12">
-        <div className="flex items-end justify-between mb-16 gap-6 flex-wrap">
+    <section className="bg-ink pb-20 sm:pb-32">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
+        <div className="flex items-end justify-between mb-10 sm:mb-16 gap-6 flex-wrap">
           <div>
             <Reveal>
-              <p className="eyebrow mb-5">{copy.featuredEyebrow}</p>
+              <p className="eyebrow mb-4 sm:mb-5">{copy.featuredEyebrow}</p>
             </Reveal>
             <Reveal delay={100}>
-              <h2 className="font-display text-5xl md:text-6xl text-bone leading-[1.04] max-w-2xl">
+              <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.04] max-w-2xl">
                 {copy.featuredTitle}
               </h2>
             </Reveal>
@@ -41,7 +41,7 @@ export function Featured() {
             </Link>
           </Reveal>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-8">
           {featuredProducts.map((p, i) => (
             <Reveal key={p.slug} delay={i * 120}>
               <ProductCard product={p} large />

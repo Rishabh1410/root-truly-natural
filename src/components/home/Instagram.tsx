@@ -30,15 +30,15 @@ export function Instagram() {
     "trulyroot";
 
   return (
-    <section className="bg-warm text-ink py-28 lg:py-40">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12">
-        <div className="flex items-end justify-between mb-12 gap-6 flex-wrap">
+    <section className="bg-warm text-ink py-20 sm:py-28 lg:py-40">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
+        <div className="flex items-end justify-between mb-8 sm:mb-12 gap-6 flex-wrap">
           <div>
             <Reveal>
-              <p className="eyebrow text-ink/55 mb-6">@{derivedHandle}</p>
+              <p className="eyebrow text-ink/55 mb-4 sm:mb-6">@{derivedHandle}</p>
             </Reveal>
             <Reveal delay={100}>
-              <h2 className="font-display text-5xl md:text-6xl leading-[1.04]">{copy.instagramTitle}</h2>
+              <h2 className="font-display text-4xl sm:text-5xl md:text-6xl leading-[1.04]">{copy.instagramTitle}</h2>
             </Reveal>
           </div>
           <Reveal delay={200}>

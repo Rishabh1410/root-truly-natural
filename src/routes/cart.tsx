@@ -8,7 +8,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { adminService } from "@/services/adminService";
 import { Coupon, Product } from "@/types";
 import { showToast } from "@/lib/toast";
-import { STATES } from "@/lib/constants";
+import { calculateCouponBenefits, formatCouponOfferLabel } from "@/lib/coupons";
+import { useShippingConfig } from "@/hooks/useCmsData";
 import {
   ShoppingBag,
   Trash2,
@@ -16,7 +17,6 @@ import {
   ArrowRight,
   Tag,
   ChevronDown,
-  MapPin,
   Loader2,
   Check,
   Percent,
@@ -37,6 +37,8 @@ function CartPage() {
   const setCouponCode = useCart((s) => s.setCouponCode);
   const shippingMethod = useCart((s) => s.shippingMethod);
   const setShippingMethod = useCart((s) => s.setShippingMethod);
+  const shippingConfig = useShippingConfig();
+  const effectiveShippingMethod = shippingConfig.expressEnabled ? shippingMethod : "standard";
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const wishlistToggle = useWishlist((s) => s.toggle);
@@ -47,9 +49,8 @@ function CartPage() {
   const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Coupon, State & Shipping estimate states
+  // Coupon & calculation states
   const [couponInput, setCouponInput] = useState("");
-  const [selectedState, setSelectedState] = useState("MH");
   const [isCalculating, setIsCalculating] = useState(false);
 
   useEffect(() => {
@@ -74,15 +75,18 @@ function CartPage() {
     return rows.reduce((sum, r) => sum + r.product.price * r.qty, 0);
   }, [rows]);
 
+  const totalItemsQty = useMemo(() => {
+    return rows.reduce((sum, r) => sum + r.qty, 0);
+  }, [rows]);
+
   const activeCoupon = useMemo(() => {
     if (!couponCode || subtotal === 0) return null;
-    const res = adminService.validateCoupon(couponCode, subtotal);
+    const res = adminService.validateCoupon(couponCode, subtotal, totalItemsQty);
     return res.valid && res.coupon ? res.coupon : null;
-  }, [couponCode, subtotal]);
+  }, [couponCode, subtotal, totalItemsQty]);
 
-  const discountAmount = useMemo(() => {
-    if (!activeCoupon || subtotal === 0) return 0;
-
+  const orderDiscountAmount = useMemo(() => {
+    if (!activeCoupon || activeCoupon.target === "shipping" || subtotal === 0) return 0;
     if (activeCoupon.type === "percentage") {
       return Math.round(subtotal * (activeCoupon.value / 100));
     }
@@ -92,27 +96,44 @@ function CartPage() {
     return 0;
   }, [activeCoupon, subtotal]);
 
-  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+  const discountedSubtotal = Math.max(0, subtotal - orderDiscountAmount);
 
-  // Dynamic Free Shipping threshold: ₹1,500
-  const freeShippingThreshold = 1500;
-  const isFreeShippingMet = discountedSubtotal >= freeShippingThreshold;
-  const amountToFreeShipping = Math.max(0, freeShippingThreshold - discountedSubtotal);
+  // Live Inventory-managed order-level delivery fee settings (single flat fee per order)
+  const configuredDeliveryFee = Math.max(0, Number(shippingConfig.deliveryFee || 0));
+  const freeShippingThreshold = Math.max(0, Number(shippingConfig.freeThreshold || 0));
+  const isThresholdFreeMet =
+    freeShippingThreshold > 0 && discountedSubtotal >= freeShippingThreshold;
+  const amountToFreeShipping =
+    freeShippingThreshold > 0 ? Math.max(0, freeShippingThreshold - discountedSubtotal) : 0;
 
-  const shippingCost = useMemo(() => {
+  const baseShippingCost = useMemo(() => {
     if (subtotal === 0) return 0;
-    if (shippingMethod === "express") return 250;
-    return isFreeShippingMet ? 0 : 99;
-  }, [subtotal, shippingMethod, isFreeShippingMet]);
+    if (effectiveShippingMethod === "express") {
+      return Math.max(0, Number(shippingConfig.expressFee || 0));
+    }
+    return isThresholdFreeMet ? 0 : configuredDeliveryFee;
+  }, [
+    subtotal,
+    effectiveShippingMethod,
+    shippingConfig.expressFee,
+    isThresholdFreeMet,
+    configuredDeliveryFee,
+  ]);
 
-  // Tax Rate (18% GST split equally into 9% CGST + 9% SGST, matching Checkout)
-  const calculatedTax = useMemo(() => {
-    const cgst = Math.round((discountedSubtotal * 0.18) / 2);
-    const sgst = Math.round((discountedSubtotal * 0.18) / 2);
-    return cgst + sgst;
-  }, [discountedSubtotal]);
+  const couponBenefits = useMemo(
+    () =>
+      calculateCouponBenefits({
+        coupon: activeCoupon,
+        subtotal,
+        baseShipping: baseShippingCost,
+        shippingMethod: effectiveShippingMethod,
+      }),
+    [activeCoupon, subtotal, baseShippingCost, effectiveShippingMethod],
+  );
 
-  const finalTotal = discountedSubtotal + shippingCost + calculatedTax;
+  const shippingCost = couponBenefits.finalShipping;
+  const isFreeShippingMet = configuredDeliveryFee === 0 || isThresholdFreeMet || shippingCost === 0;
+  const finalTotal = discountedSubtotal + shippingCost;
 
   // Quantity boundaries validation helper
   const handleQuantityChange = (slug: string, qtyInput: number, maxStock: number) => {
@@ -143,13 +164,10 @@ function CartPage() {
 
     setIsCalculating(true);
     setTimeout(() => {
-      const validation = adminService.validateCoupon(codeClean, subtotal);
+      const validation = adminService.validateCoupon(codeClean, subtotal, totalItemsQty);
       if (validation.valid && validation.coupon) {
         setCouponCode(validation.coupon.code);
-        const label =
-          validation.coupon.type === "percentage"
-            ? `${validation.coupon.value}% off your order`
-            : `₹${validation.coupon.value} off your order`;
+        const label = formatCouponOfferLabel(validation.coupon);
         showToast.success("Coupon applied", `${validation.coupon.code}: ${label}`);
       } else {
         showToast.error(
@@ -167,15 +185,6 @@ function CartPage() {
     showToast.info("Coupon removed", "Prices have reverted to original values.");
   };
 
-  // State / Regional shipping recalibration trigger
-  const handleStateChange = (stateCode: string) => {
-    setSelectedState(stateCode);
-    setIsCalculating(true);
-    setTimeout(() => {
-      setIsCalculating(false);
-    }, 500);
-  };
-
   if (loading) {
     return (
       <div className="pt-40 pb-40 text-center flex flex-col items-center justify-center min-h-[60vh] bg-ink">
@@ -186,14 +195,14 @@ function CartPage() {
   }
 
   return (
-    <div className="pt-32 pb-32 bg-ink min-h-screen">
-      <header className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-12">
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32 bg-ink min-h-screen">
+      <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-10 sm:mb-12">
         <Reveal>
-          <p className="eyebrow mb-6">Shopping Bag</p>
+          <p className="eyebrow mb-4 sm:mb-6">Shopping Bag</p>
         </Reveal>
         <Reveal delay={100}>
           <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-4">
-            <h1 className="font-display text-5xl md:text-6xl text-bone leading-[1.02]">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.02]">
               A quiet edit.
             </h1>
             <p className="text-[10px] tracking-widest uppercase text-bone/40">
@@ -227,11 +236,14 @@ function CartPage() {
           </LinkButton>
         </div>
       ) : (
-        <div className="mx-auto max-w-[1500px] px-6 lg:px-12 grid lg:grid-cols-12 gap-16">
+        <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Cart Items Column */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Free Shipping Progress Indicator */}
-            {!isFreeShippingMet && shippingMethod === "standard" && (
+          <div className="lg:col-span-8 min-w-0 space-y-6">
+            {/* Free Shipping Progress Indicator (only when Inventory threshold & fee are set) */}
+            {freeShippingThreshold > 0 &&
+              configuredDeliveryFee > 0 &&
+              !isThresholdFreeMet &&
+              effectiveShippingMethod === "standard" && (
               <div className="bg-charcoal/50 border border-hairline p-5 text-xs text-bone/80 flex flex-col gap-3 animate-fade-in">
                 <div className="flex justify-between items-baseline">
                   <p className="flex items-center gap-2">
@@ -260,11 +272,11 @@ function CartPage() {
               </div>
             )}
 
-            {isFreeShippingMet && shippingMethod === "standard" && (
+            {isFreeShippingMet && configuredDeliveryFee > 0 && effectiveShippingMethod === "standard" && (
               <div className="bg-charcoal/60 border border-emerald/25 p-4 text-xs text-emerald/90 flex items-center gap-2 animate-fade-in">
                 <Check className="w-4 h-4 text-emerald" />
                 <span>
-                  Complimentary standard shipping has been applied to this formulation edit.
+                  Complimentary delivery applied to this order.
                 </span>
               </div>
             )}
@@ -273,12 +285,12 @@ function CartPage() {
               {rows.map((r) => {
                 const stockLimit = r.product.stock !== undefined ? r.product.stock : 20;
                 return (
-                  <div key={r.slug} className="py-8 flex flex-col md:flex-row gap-6 items-start">
+                  <div key={r.slug} className="py-6 sm:py-8 flex flex-row gap-4 sm:gap-6 items-start">
                     {/* Image */}
                     <Link
                       to="/product/$slug"
                       params={{ slug: r.slug }}
-                      className="w-24 h-28 bg-charcoal/60 border border-hairline overflow-hidden shrink-0 group"
+                      className="w-20 h-24 sm:w-24 sm:h-28 bg-charcoal/60 border border-hairline overflow-hidden shrink-0 group"
                     >
                       <img
                         src={r.product.image}
@@ -391,9 +403,9 @@ function CartPage() {
           </div>
 
           {/* Cart Summary Column */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start space-y-6">
+          <aside className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start min-w-0 space-y-6">
             {/* Calculation and checkout card */}
-            <div className="bg-charcoal p-8 border border-hairline relative overflow-hidden">
+            <div className="bg-charcoal p-5 sm:p-8 border border-hairline relative overflow-hidden">
               {isCalculating && (
                 <div className="absolute inset-0 bg-charcoal/70 backdrop-blur-[1px] flex items-center justify-center z-20 animate-fade-in">
                   <div className="text-center flex flex-col items-center">
@@ -411,14 +423,26 @@ function CartPage() {
                 <Row label="Original Subtotal" value={`₹${subtotal.toLocaleString("en-IN")}`} />
 
                 {/* Coupon breakdown row */}
-                {activeCoupon && (
+                {activeCoupon && couponBenefits.orderDiscount > 0 && (
                   <div className="flex justify-between items-center text-xs text-emerald py-1">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Tag className="w-3 h-3" />
                       COUPON ({activeCoupon.code})
                     </span>
                     <span className="font-semibold">
-                      - ₹{discountAmount.toLocaleString("en-IN")}
+                      - ₹{couponBenefits.orderDiscount.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                )}
+
+                {activeCoupon && couponBenefits.shippingDiscount > 0 && (
+                  <div className="flex justify-between items-center text-xs text-emerald py-1">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Tag className="w-3 h-3" />
+                      DELIVERY OFFER ({activeCoupon.code})
+                    </span>
+                    <span className="font-semibold">
+                      - ₹{couponBenefits.shippingDiscount.toLocaleString("en-IN")}
                     </span>
                   </div>
                 )}
@@ -426,64 +450,53 @@ function CartPage() {
                 <div className="hairline my-2" />
 
                 <Row
-                  label="Discounted Subtotal"
+                  label={orderDiscountAmount > 0 ? "Discounted Subtotal" : "Subtotal"}
                   value={`₹${discountedSubtotal.toLocaleString("en-IN")}`}
                 />
 
-                {/* Shipping Estimate Selector */}
-                <div className="pt-2 pb-1">
-                  <div className="flex justify-between items-center text-xs text-bone/70 mb-2">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />
-                      Shipping Zone
-                    </span>
-                    <select
-                      value={selectedState}
-                      onChange={(e) => handleStateChange(e.target.value)}
-                      className="bg-ink border border-hairline text-bone text-xs px-2 py-1 focus:outline-none rounded cursor-pointer"
-                    >
-                      {STATES.map((st) => (
-                        <option key={st.code} value={st.code}>
-                          {st.name} (18% GST)
-                        </option>
-                      ))}
-                    </select>
+                {/* Express Shipping Option (only when enabled in Inventory) */}
+                {shippingConfig.expressEnabled && (
+                  <div className="pt-2 pb-1">
+                    <div className="flex gap-2 justify-between items-center bg-ink/40 p-2 border border-hairline text-[11px]">
+                      <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
+                        <input
+                          type="radio"
+                          name="shipping"
+                          checked={effectiveShippingMethod === "standard"}
+                          onChange={() => setShippingMethod("standard")}
+                          className="accent-bone"
+                        />
+                        Standard{" "}
+                        {isThresholdFreeMet ||
+                        configuredDeliveryFee === 0 ||
+                        (activeCoupon?.target === "shipping" &&
+                          activeCoupon.type === "percentage" &&
+                          activeCoupon.value >= 100)
+                          ? "(Free)"
+                          : `(₹${configuredDeliveryFee})`}
+                      </label>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
+                        <input
+                          type="radio"
+                          name="shipping"
+                          checked={effectiveShippingMethod === "express"}
+                          onChange={() => setShippingMethod("express")}
+                          className="accent-bone"
+                        />
+                        Express (₹{Math.max(0, Number(shippingConfig.expressFee || 0))})
+                      </label>
+                    </div>
                   </div>
-
-                  <div className="flex gap-2 justify-between items-center bg-ink/40 p-2 border border-hairline text-[11px]">
-                    <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
-                      <input
-                        type="radio"
-                        name="shipping"
-                        checked={shippingMethod === "standard"}
-                        onChange={() => setShippingMethod("standard")}
-                        className="accent-bone"
-                      />
-                      Standard {isFreeShippingMet ? "(Free)" : "(₹99)"}
-                    </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
-                      <input
-                        type="radio"
-                        name="shipping"
-                        checked={shippingMethod === "express"}
-                        onChange={() => setShippingMethod("express")}
-                        className="accent-bone"
-                      />
-                      Express (₹250)
-                    </label>
-                  </div>
-                </div>
+                )}
 
                 <Row
-                  label={`Shipping (${shippingMethod === "express" ? "Express" : "Standard"})`}
+                  label={
+                    shippingConfig.expressEnabled
+                      ? `Delivery (${effectiveShippingMethod === "express" ? "Express" : "Standard"} · Per Order)`
+                      : "Delivery Fee (Per Order)"
+                  }
                   value={shippingCost === 0 ? "Complimentary" : `₹${shippingCost}`}
                   className={shippingCost === 0 ? "text-emerald font-medium" : ""}
-                />
-
-                <Row
-                  label="Estimated GST (18%)"
-                  value={`₹${calculatedTax.toLocaleString("en-IN")}`}
-                  subtitle="Calculated for premium personal care"
                 />
 
                 <div className="hairline my-4" />
@@ -536,23 +549,29 @@ function CartPage() {
                       Available Ritual Discounts:
                     </p>
                     <ul className="space-y-1 divide-y divide-hairline/30">
-                      {availableCoupons.slice(0, 4).map((c) => (
-                        <li key={c.code} className="pt-1 flex justify-between">
-                          <button
-                            type="button"
-                            onClick={() => setCouponInput(c.code)}
-                            className="font-bold text-bone hover:text-emerald transition-colors"
-                          >
-                            {c.code}
-                          </button>
-                          <span>
-                            {c.type === "percentage"
-                              ? `${c.value}% Off`
-                              : `₹${c.value} Off`}
-                            {c.minOrderAmount ? ` (Min ₹${c.minOrderAmount})` : ""}
-                          </span>
-                        </li>
-                      ))}
+                      {availableCoupons.slice(0, 5).map((c) => {
+                        const conditions = [
+                          c.minOrderAmount ? `Min ₹${c.minOrderAmount}` : "",
+                          c.minQuantity ? `Min ${c.minQuantity} qty` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(c.conditionLogic === "any" ? " OR " : " + ");
+                        return (
+                          <li key={c.code} className="pt-1 flex justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setCouponInput(c.code)}
+                              className="font-bold text-bone hover:text-emerald transition-colors shrink-0"
+                            >
+                              {c.code}
+                            </button>
+                            <span className="text-right">
+                              {formatCouponOfferLabel(c)}
+                              {conditions ? ` (${conditions})` : ""}
+                            </span>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 )}

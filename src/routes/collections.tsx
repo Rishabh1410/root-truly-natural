@@ -43,18 +43,18 @@ const collections = [
 
 function Collections() {
   return (
-    <div className="pt-32 pb-32">
-      <header className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-20">
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32">
+      <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-12 sm:mb-20">
         <Reveal>
-          <p className="eyebrow mb-6">Collections</p>
+          <p className="eyebrow mb-4 sm:mb-6">Collections</p>
         </Reveal>
         <Reveal delay={100}>
-          <h1 className="font-display text-6xl md:text-7xl lg:text-8xl text-bone leading-[1.02] max-w-3xl">
+          <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-bone leading-[1.02] max-w-3xl">
             Curated by ritual.
           </h1>
         </Reveal>
       </header>
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12 space-y-2">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 space-y-4 sm:space-y-2">
         {collections.map((c, i) => (
           <Reveal key={c.slug} delay={i * 100}>
             <Link
@@ -72,13 +72,13 @@ function Collections() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1400ms]"
                   />
                 </div>
-                <div className="lg:col-span-7 p-10 lg:p-16">
-                  <p className="eyebrow text-emerald mb-6">0{i + 1}</p>
-                  <h2 className="font-display text-5xl md:text-6xl text-bone leading-[1.05]">
+                <div className="lg:col-span-7 p-6 sm:p-10 lg:p-16">
+                  <p className="eyebrow text-emerald mb-4 sm:mb-6">0{i + 1}</p>
+                  <h2 className="font-display text-3xl sm:text-5xl md:text-6xl text-bone leading-[1.05]">
                     {c.title}
                   </h2>
-                  <p className="text-bone/65 mt-6 max-w-md leading-[1.8]">{c.desc}</p>
-                  <p className="mt-10 text-bone/50 text-[11px] tracking-[0.24em] uppercase">
+                  <p className="text-bone/65 mt-4 sm:mt-6 max-w-md leading-[1.8]">{c.desc}</p>
+                  <p className="mt-6 sm:mt-10 text-bone/50 text-[11px] tracking-[0.24em] uppercase">
                     {c.count} Products · Explore →
                   </p>
                 </div>

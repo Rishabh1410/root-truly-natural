@@ -14,15 +14,15 @@ export function Testimonials() {
   if (!t) return null;
 
   return (
-    <section className="bg-warm text-ink py-28 lg:py-40">
-      <div className="mx-auto max-w-4xl px-6 text-center">
+    <section className="bg-warm text-ink py-20 sm:py-28 lg:py-40">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center">
         <Reveal>
-          <p className="eyebrow text-ink/55 mb-10">{copy.testimonialsEyebrow}</p>
+          <p className="eyebrow text-ink/55 mb-6 sm:mb-10">{copy.testimonialsEyebrow}</p>
         </Reveal>
         <Reveal delay={100}>
           <blockquote
             key={t.name}
-            className="font-display text-3xl md:text-5xl leading-[1.18] italic animate-fade-in"
+            className="font-display text-2xl sm:text-3xl md:text-5xl leading-[1.2] sm:leading-[1.18] italic animate-fade-in"
           >
             “{t.quote}”
           </blockquote>

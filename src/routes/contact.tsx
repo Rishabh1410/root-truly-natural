@@ -75,23 +75,23 @@ function Contact() {
   };
 
   return (
-    <div className="pt-32 pb-32">
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32">
       <LocalBusinessSchema />
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-8">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-6 sm:mb-8">
         <Breadcrumbs items={[{ label: "Contact" }]} dark />
       </section>
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
         <Reveal>
-          <p className="eyebrow mb-6">Contact</p>
+          <p className="eyebrow mb-4 sm:mb-6">Contact</p>
         </Reveal>
         <Reveal delay={100}>
-          <h1 className="font-display text-6xl md:text-7xl lg:text-9xl text-bone leading-[0.98] max-w-5xl">
+          <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-bone leading-[1.02] sm:leading-[0.98] max-w-5xl">
             We would love to hear from you.
           </h1>
         </Reveal>
       </section>
 
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mt-20 grid lg:grid-cols-12 gap-12">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mt-12 sm:mt-20 grid lg:grid-cols-12 gap-10 lg:gap-12">
         <div className="lg:col-span-5 space-y-10">
           <Reveal>
             <div>

@@ -1,16 +1,19 @@
 import { ContactSettings, Order } from "@/types";
 import { COMPANY_DETAILS } from "@/lib/constants";
+import { supabase } from "@/lib/supabase";
 import {
   buildCustomerWhatsappUrl,
   normalizeWhatsappNumber,
   WhatsappOrderItemInput,
 } from "@/lib/whatsapp";
+import { normalizeTrackingUrl } from "@/lib/tracking";
 
 export type OrderEmailEventType =
   | "order_placed"
   | "return_requested"
   | "cancelled"
-  | "order_updated";
+  | "order_updated"
+  | "customer_bill";
 
 export interface BuildOrderEmailParams {
   eventType: OrderEmailEventType;
@@ -71,7 +74,7 @@ export function buildEventCustomerWhatsappUrl(
   const digits = normalizeWhatsappNumber(rawPhone);
   if (!digits) return null;
 
-  if (eventType === "order_updated") {
+  if (eventType === "order_updated" || eventType === "customer_bill") {
     return buildCustomerWhatsappUrl(digits, order);
   }
 
@@ -81,12 +84,11 @@ export function buildEventCustomerWhatsappUrl(
 
   let message = "";
   if (eventType === "order_placed") {
-    const paymentMethod = String(order.paymentMethod || "cod").toUpperCase();
     message = [
       `Hello ${name},`,
-      `Thank you for ordering from ${COMPANY_DETAILS.brandName} — Truly Natural!`,
-      `Your order *#${shortRef}* (${formatInr(totalAmount)}, ${paymentMethod}) has been received and is being prepared in small batches.`,
-      `Reply here anytime if you need delivery assistance.`,
+      `Thank you for your order with ${COMPANY_DETAILS.brandName} — Truly Natural!`,
+      `Order Ref: *#${shortRef}* | Total: *${formatInr(totalAmount)}*`,
+      `To complete your order, please reply here so we can share your payment details and confirm dispatch.`,
     ].join("\n");
   } else if (eventType === "return_requested") {
     const reasonText = order.returnReason ? ` (${humanizeToken(order.returnReason)})` : "";
@@ -155,6 +157,12 @@ export function buildOrderNotificationEmail({
       badgeBg: "#1e3a5f",
       badgeColor: "#e0f2fe",
     },
+    customer_bill: {
+      label: "PAYMENT DONE · PAID BILL",
+      headline: `Paid Bill & Receipt for #${shortRef}`,
+      badgeBg: "#166534",
+      badgeColor: "#dcfce7",
+    },
   };
 
   const meta = eventMeta[eventType];
@@ -175,7 +183,6 @@ export function buildOrderNotificationEmail({
   const subtotal = Number(order.subtotal ?? totalAmount);
   const discountAmount = Number(order.discountAmount ?? 0);
   const shippingCost = Number(order.shippingCost ?? 0);
-  const taxAmount = Number(order.taxAmount ?? 0);
 
   const subject = `[${brandName}] ${meta.label} · #${shortRef} (${order.fullName || "Customer"} · ${formatInr(totalAmount)})`;
 
@@ -339,14 +346,6 @@ export function buildOrderNotificationEmail({
             <td style="padding:4px 0;">Shipping</td>
             <td align="right" style="padding:4px 0;font-family:monospace;">${shippingCost > 0 ? escapeHtml(formatInr(shippingCost)) : "Free"}</td>
           </tr>
-          ${
-            taxAmount > 0
-              ? `<tr>
-                  <td style="padding:4px 0;">Tax / GST</td>
-                  <td align="right" style="padding:4px 0;font-family:monospace;">${escapeHtml(formatInr(taxAmount))}</td>
-                </tr>`
-              : ""
-          }
           <tr>
             <td style="padding:10px 0 4px 0;border-top:1px solid #262626;font-size:15px;font-weight:700;color:#f5f0e8;">Total Amount</td>
             <td align="right" style="padding:10px 0 4px 0;border-top:1px solid #262626;font-size:15px;font-weight:700;color:#4ade80;font-family:monospace;">${escapeHtml(formatInr(totalAmount))}</td>
@@ -355,7 +354,7 @@ export function buildOrderNotificationEmail({
 
         <div style="margin-top:16px;padding:12px 14px;background-color:#171717;border:1px solid #262626;font-size:12px;color:#d6d3d1;">
           <p style="margin:3px 0;"><strong>Order Status:</strong> ${escapeHtml(humanizeToken(order.status || "pending"))}</p>
-          <p style="margin:3px 0;"><strong>Payment:</strong> ${escapeHtml(String(order.paymentMethod || "cod").toUpperCase())} (${escapeHtml(humanizeToken(order.paymentStatus || "pending"))})</p>
+          <p style="margin:3px 0;"><strong>Payment:</strong> ${escapeHtml(order.paymentMethod === "cod" ? "WhatsApp Payment" : String(order.paymentMethod || "whatsapp").toUpperCase())} (${escapeHtml(humanizeToken(order.paymentStatus || "pending"))})</p>
           ${order.carrier ? `<p style="margin:3px 0;"><strong>Carrier:</strong> ${escapeHtml(order.carrier)}</p>` : ""}
           ${order.trackingNumber ? `<p style="margin:3px 0;"><strong>Tracking No:</strong> <span style="font-family:monospace;">${escapeHtml(order.trackingNumber)}</span></p>` : ""}
         </div>
@@ -387,7 +386,7 @@ export function buildOrderNotificationEmail({
         )
       : ["See admin dashboard"]),
     "",
-    `Total Amount: ${formatInr(totalAmount)} (${String(order.paymentMethod || "cod").toUpperCase()} / ${humanizeToken(order.paymentStatus || "pending")})`,
+    `Total Amount: ${formatInr(totalAmount)} (${order.paymentMethod === "cod" ? "WhatsApp Payment" : String(order.paymentMethod || "whatsapp").toUpperCase()} / ${humanizeToken(order.paymentStatus || "pending")})`,
     order.returnReason ? `Return Reason: ${humanizeToken(order.returnReason)}` : "",
     order.returnDetails ? `Return Note: ${order.returnDetails}` : "",
   ]
@@ -455,6 +454,225 @@ export async function dispatchOrderEmailNotification(params: {
       | null;
     if (!res.ok || !data?.ok) {
       return { sent: false, error: data?.error || "Email dispatch skipped or failed" };
+    }
+    return { sent: true, provider: data.provider };
+  } catch (err) {
+    return {
+      sent: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}
+
+/** Build the customer-facing paid order bill/invoice email sent ONLY when Admin marks payment done. */
+export function buildCustomerBillEmail({
+  order,
+  items,
+  brandName = COMPANY_DETAILS.brandName,
+  supportEmail = COMPANY_DETAILS.supportEmail,
+}: {
+  order: Partial<Order>;
+  items?: WhatsappOrderItemInput[];
+  brandName?: string;
+  supportEmail?: string;
+}): { subject: string; html: string; text: string } {
+  const shortRef = String(order.id || "ORDER").slice(0, 8).toUpperCase();
+  const resolvedItems: { name: string; qty: number; price: number }[] =
+    items && items.length > 0
+      ? items.map((i) => ({
+          name: i.name || humanizeToken(i.productSlug || "Product"),
+          qty: Number(i.qty || 1),
+          price: Number(i.price || 0),
+        }))
+      : (order.items || []).map((i) => ({
+          name: humanizeToken(i.productSlug),
+          qty: Number(i.qty || 1),
+          price: Number(i.price || 0),
+        }));
+
+  const totalAmount = Number(order.totalAmount ?? 0);
+  const subtotal = Number(order.subtotal ?? totalAmount);
+  const discountAmount = Number(order.discountAmount ?? 0);
+  const shippingCost = Number(order.shippingCost ?? 0);
+  const paidDate = new Date().toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  const safeTrackingUrl = normalizeTrackingUrl(order.trackingUrl);
+
+  const subject = `[${brandName}] Payment Confirmed & Bill · Order #${shortRef} (${formatInr(totalAmount)})`;
+
+  const itemsRowsHtml =
+    resolvedItems.length > 0
+      ? resolvedItems
+          .map(
+            (item) => `
+          <tr>
+            <td style="padding:10px 0;border-bottom:1px solid #262626;color:#f5f0e8;font-size:13px;">
+              ${escapeHtml(item.name)} <span style="color:#a3a3a3;">&times; ${item.qty}</span>
+            </td>
+            <td align="right" style="padding:10px 0;border-bottom:1px solid #262626;color:#f5f0e8;font-size:13px;font-family:monospace;">
+              ${escapeHtml(formatInr(item.price * item.qty))}
+            </td>
+          </tr>`,
+          )
+          .join("")
+      : `<tr><td colspan="2" style="padding:10px 0;color:#a3a3a3;font-size:13px;">Formulations reserved in your account</td></tr>`;
+
+  const html = `<!doctype html>
+<html>
+<body style="margin:0;padding:24px;background-color:#0b0b0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f5f0e8;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background-color:#121212;border:1px solid #262626;">
+    <tr>
+      <td style="padding:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #262626;padding-bottom:16px;margin-bottom:20px;">
+          <div>
+            <p style="margin:0;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#a3a3a3;">${escapeHtml(brandName)} — Truly Natural</p>
+            <h1 style="margin:6px 0 0 0;font-size:22px;color:#f5f0e8;font-weight:600;">Order Bill &amp; Payment Receipt</h1>
+          </div>
+          <span style="display:inline-block;padding:6px 12px;background-color:#166534;color:#dcfce7;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border-radius:3px;">
+            PAYMENT DONE
+          </span>
+        </div>
+
+        <p style="margin:0 0 14px 0;font-size:14px;color:#f5f0e8;">Hello ${escapeHtml(order.fullName || "Customer")},</p>
+        <p style="margin:0 0 20px 0;font-size:13px;line-height:1.6;color:#d6d3d1;">
+          Thank you! Your payment has been confirmed for Order <strong>#${escapeHtml(shortRef)}</strong> (${escapeHtml(paidDate)}). Below is your complete order bill.
+        </p>
+
+        <div style="background-color:#171717;border:1px solid #262626;padding:14px 16px;margin-bottom:20px;font-size:12px;color:#d6d3d1;">
+          <p style="margin:2px 0;"><strong>Bill / Invoice #:</strong> <span style="font-family:monospace;color:#f5f0e8;">#${escapeHtml(shortRef)}</span></p>
+          <p style="margin:2px 0;"><strong>Payment Status:</strong> <span style="color:#4ade80;font-weight:700;">Paid (${escapeHtml(humanizeToken(order.paymentStatus || "collected"))})</span></p>
+          <p style="margin:6px 0 0 0;"><strong>Delivery To:</strong> ${escapeHtml(order.address || "")}, ${escapeHtml(order.city || "")}${order.state ? `, ${escapeHtml(order.state)}` : ""} ${order.postalCode ? `- ${escapeHtml(order.postalCode)}` : ""}</p>
+          ${order.carrier ? `<p style="margin:4px 0 0 0;"><strong>Courier:</strong> ${escapeHtml(order.carrier)}${order.trackingNumber ? ` · Tracking ID: ${escapeHtml(order.trackingNumber)}` : ""}</p>` : order.trackingNumber ? `<p style="margin:4px 0 0 0;"><strong>Tracking ID:</strong> <span style="font-family:monospace;">${escapeHtml(order.trackingNumber)}</span></p>` : ""}
+          ${safeTrackingUrl ? `<p style="margin:12px 0 2px 0;"><a href="${escapeHtml(safeTrackingUrl)}" style="display:inline-block;padding:8px 16px;background-color:#1F6B47;color:#f5f0e8;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;border-radius:3px;">Track Order Shipment &rarr;</a></p>` : ""}
+        </div>
+
+        <p style="margin:0 0 8px 0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#a3a3a3;">Items Billed</p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #262626;">
+          ${itemsRowsHtml}
+        </table>
+
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:14px;font-size:13px;color:#d6d3d1;">
+          <tr>
+            <td style="padding:4px 0;">Subtotal</td>
+            <td align="right" style="padding:4px 0;font-family:monospace;">${escapeHtml(formatInr(subtotal))}</td>
+          </tr>
+          ${
+            discountAmount > 0
+              ? `<tr>
+                  <td style="padding:4px 0;color:#4ade80;">Discount${order.couponCode ? ` (${escapeHtml(order.couponCode)})` : ""}</td>
+                  <td align="right" style="padding:4px 0;font-family:monospace;color:#4ade80;">-${escapeHtml(formatInr(discountAmount))}</td>
+                </tr>`
+              : ""
+          }
+          <tr>
+            <td style="padding:4px 0;">Delivery Fee (Per Order)</td>
+            <td align="right" style="padding:4px 0;font-family:monospace;">${shippingCost > 0 ? escapeHtml(formatInr(shippingCost)) : "Complimentary"}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0 4px 0;border-top:1px solid #262626;font-size:15px;font-weight:700;color:#f5f0e8;">Total Paid</td>
+            <td align="right" style="padding:10px 0 4px 0;border-top:1px solid #262626;font-size:15px;font-weight:700;color:#4ade80;font-family:monospace;">${escapeHtml(formatInr(totalAmount))}</td>
+          </tr>
+        </table>
+
+        <p style="margin:22px 0 0 0;font-size:11px;color:#737373;border-top:1px solid #262626;padding-top:14px;">
+          Questions? Contact us anytime at ${escapeHtml(supportEmail)}.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = [
+    `${brandName} — Order Bill & Payment Receipt`,
+    `Order #: #${shortRef} | Payment Status: PAID (${paidDate})`,
+    "",
+    `Customer: ${order.fullName || "Customer"}`,
+    `Delivery Address: ${order.address || ""}, ${order.city || ""}${order.state ? `, ${order.state}` : ""} - ${order.postalCode || ""}`,
+    "",
+    "Items:",
+    ...resolvedItems.map(
+      (item, i) => `${i + 1}. ${item.name} x${item.qty} - ${formatInr(item.price * item.qty)}`,
+    ),
+    "",
+    `Subtotal: ${formatInr(subtotal)}`,
+    ...(discountAmount > 0 ? [`Discount: -${formatInr(discountAmount)}`] : []),
+    `Delivery Fee: ${shippingCost > 0 ? formatInr(shippingCost) : "Complimentary"}`,
+    `Total Paid: ${formatInr(totalAmount)}`,
+    ...(order.trackingNumber ? [`Tracking ID: ${order.trackingNumber}`] : []),
+    ...(safeTrackingUrl ? [`Track Order: ${safeTrackingUrl}`] : []),
+    "",
+    `Thank you for choosing ${brandName}.`,
+  ].join("\n");
+
+  return { subject, html, text };
+}
+
+/** Send paid order bill email to customer ONLY when Admin explicitly marks payment done. */
+export async function dispatchCustomerBillEmail(params: {
+  order: Partial<Order>;
+  items?: WhatsappOrderItemInput[];
+  settings?: ContactSettings | null;
+}): Promise<{ sent: boolean; provider?: string; error?: string }> {
+  if (typeof window === "undefined") {
+    return { sent: false };
+  }
+
+  const recipientEmail = (params.order.email || "").trim();
+  if (!recipientEmail) {
+    return { sent: false, error: "Customer email missing on order." };
+  }
+
+  const settings = params.settings;
+  const built = buildCustomerBillEmail({
+    order: params.order,
+    items: params.items,
+    brandName: settings?.brandName || COMPANY_DETAILS.brandName,
+    supportEmail: settings?.email || COMPANY_DETAILS.supportEmail,
+  });
+
+  let accessToken = "";
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    accessToken =
+      typeof session?.access_token === "string" ? session.access_token : "";
+  } catch {
+    accessToken = "";
+  }
+
+  try {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
+
+    const res = await fetch("/api/order-email-alert", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        to: recipientEmail,
+        fromEmail: settings?.emailSenderAddress?.trim() || "",
+        resendApiKey: settings?.resendApiKey?.trim() || "",
+        brevoApiKey: settings?.brevoApiKey?.trim() || "",
+        webhookUrl: settings?.emailWebhookUrl?.trim() || "",
+        subject: built.subject,
+        html: built.html,
+        text: built.text,
+        eventType: "customer_bill",
+        order: params.order,
+        items: params.items || [],
+      }),
+    });
+    const data = (await res.json().catch(() => null)) as
+      | { ok?: boolean; provider?: string; error?: string }
+      | null;
+    if (!res.ok || !data?.ok) {
+      return { sent: false, error: data?.error || "Customer bill dispatch failed" };
     }
     return { sent: true, provider: data.provider };
   } catch (err) {

@@ -6,8 +6,10 @@ import { orderRepository } from "../repositories/orderRepository";
 import { normalizeWhatsappNumber, buildOrderWhatsappUrl } from "../lib/whatsapp";
 import {
   buildOrderNotificationEmail,
+  buildCustomerBillEmail,
   inferOrderChangeEventType,
 } from "../lib/orderEmail";
+import { calculateCouponBenefits, formatCouponOfferLabel } from "../lib/coupons";
 import { resolveVideoSource } from "../lib/videoUtils";
 import { CartItem, Product } from "../types";
 
@@ -189,18 +191,25 @@ describe("Truly Natural Shop & Order Pipeline — Integration Tests", () => {
       );
 
       expect(created.paymentMethod).toBe("cod");
+      expect(created.trackingNumber).toBe("");
+      expect(created.trackingUrl).toBe("");
 
       const allOrders = await orderRepository.getAllOrders();
       const found = allOrders.find((o) => o.id === created.id);
       expect(found).toBeDefined();
       expect(found?.state).toBe("Maharashtra");
+      expect(found?.trackingNumber).toBe("");
 
       const updated = await orderRepository.updateOrder(created.id, {
         status: "shipped",
         paymentStatus: "collected",
+        trackingNumber: "DLV-998877",
+        trackingUrl: "delhivery.com/track/DLV-998877",
       });
       expect(updated?.status).toBe("shipped");
       expect(updated?.paymentStatus).toBe("collected");
+      expect(updated?.trackingNumber).toBe("DLV-998877");
+      expect(updated?.trackingUrl).toBe("https://delhivery.com/track/DLV-998877");
       expect(updated?.trackingTimeline?.some((t) => t.status === "Dispatched")).toBe(true);
     });
 
@@ -409,6 +418,100 @@ describe("Truly Natural Shop & Order Pipeline — Integration Tests", () => {
 
       const reset = adminService.resetHomepageCopy();
       expect(reset.heroTitleAccent).toBe("Honest.");
+    });
+
+    it("should support flexible delivery-fee coupons by amount or quantity and make delivery fee ₹0", () => {
+      // Seeded FREEDEL: 100% off shipping when subtotal >= 599 OR qty >= 2
+      expect(adminService.validateCoupon("FREEDEL", 400, 1).valid).toBe(false);
+      expect(adminService.validateCoupon("FREEDEL", 650, 1).valid).toBe(true);
+      const qtyOk = adminService.validateCoupon("FREEDEL", 350, 2);
+      expect(qtyOk.valid).toBe(true);
+      expect(qtyOk.coupon).toBeDefined();
+
+      const freeDeliveryBreakdown = calculateCouponBenefits({
+        coupon: qtyOk.coupon,
+        subtotal: 350,
+        baseShipping: 99,
+        shippingMethod: "standard",
+      });
+      expect(freeDeliveryBreakdown.shippingDiscount).toBe(99);
+      expect(freeDeliveryBreakdown.finalShipping).toBe(0);
+      expect(freeDeliveryBreakdown.orderDiscount).toBe(0);
+      expect(formatCouponOfferLabel(qtyOk.coupon!)).toBe("Free Delivery (₹0 Shipping)");
+
+      // Custom coupon requiring BOTH minOrderAmount AND minQuantity + flat shipping discount
+      const strictDelivery = adminService.saveCoupon({
+        code: "SHIP50",
+        target: "shipping",
+        type: "flat",
+        value: 50,
+        minOrderAmount: 800,
+        minQuantity: 3,
+        conditionLogic: "all",
+        applyToExpress: true,
+        isActive: true,
+        usageCount: 0,
+      });
+      expect(adminService.validateCoupon(strictDelivery.code, 900, 2).valid).toBe(false);
+      expect(adminService.validateCoupon(strictDelivery.code, 900, 3).valid).toBe(true);
+
+      const expressDiscount = calculateCouponBenefits({
+        coupon: strictDelivery,
+        subtotal: 900,
+        baseShipping: 250,
+        shippingMethod: "express",
+      });
+      expect(expressDiscount.shippingDiscount).toBe(50);
+      expect(expressDiscount.finalShipping).toBe(200);
+    });
+
+    it("should store single per-order ShippingConfig without hardcoded default fees", () => {
+      const initial = adminService.getShippingConfig();
+      expect(initial.deliveryFee).toBe(0);
+      expect(initial.freeThreshold).toBe(0);
+      expect(initial.expressEnabled).toBe(false);
+
+      const saved = adminService.saveShippingConfig({
+        deliveryFee: 80,
+        freeThreshold: 1200,
+        expressEnabled: false,
+        expressFee: 199,
+      });
+      // Express fee stays 0 when expressEnabled is false
+      expect(saved.deliveryFee).toBe(80);
+      expect(saved.freeThreshold).toBe(1200);
+      expect(saved.expressFee).toBe(0);
+
+      const readBack = adminService.getShippingConfig();
+      expect(readBack.deliveryFee).toBe(80);
+      expect(readBack.freeThreshold).toBe(1200);
+    });
+
+    it("should generate customer-facing paid bill email with zero GST when Admin marks payment done", () => {
+      const bill = buildCustomerBillEmail({
+        order: {
+          id: "ord-paid-4455",
+          fullName: "Riya Sen",
+          email: "riya@gmail.com",
+          address: "55 Park Street",
+          city: "Kolkata",
+          state: "West Bengal",
+          postalCode: "700016",
+          subtotal: 1200,
+          discountAmount: 200,
+          shippingCost: 0,
+          totalAmount: 1000,
+          couponCode: "ROOT20",
+          paymentStatus: "collected",
+          items: [{ productSlug: "glow-drops", qty: 1, price: 1200 }],
+        },
+      });
+      expect(bill.subject).toContain("Payment Confirmed & Bill");
+      expect(bill.subject).toContain("ORD-PAID");
+      expect(bill.html).toContain("PAYMENT DONE");
+      expect(bill.html).toContain("Total Paid");
+      expect(bill.html).not.toContain("GST");
+      expect(bill.text).toContain("Complimentary");
     });
   });
 });

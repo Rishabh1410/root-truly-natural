@@ -38,22 +38,22 @@ function About() {
   const media = useHomepageMedia();
 
   return (
-    <div className="pt-32">
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-8">
+    <div className="pt-8 sm:pt-12">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-6 sm:mb-8">
         <Breadcrumbs items={[{ label: "About" }]} dark />
       </section>
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
         <Reveal>
-          <p className="eyebrow mb-6">Our Story</p>
+          <p className="eyebrow mb-4 sm:mb-6">Our Story</p>
         </Reveal>
         <Reveal delay={100}>
-          <h1 className="font-display text-6xl md:text-7xl lg:text-9xl text-bone leading-[0.98] max-w-5xl">
+          <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-bone leading-[1.02] sm:leading-[0.98] max-w-5xl">
             We make things slowly, so they last.
           </h1>
         </Reveal>
       </section>
 
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mt-24 grid lg:grid-cols-12 gap-12 items-start">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mt-14 sm:mt-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <Reveal as="div" className="lg:col-span-6">
           <div className="aspect-[4/5] overflow-hidden">
             <img
@@ -87,16 +87,16 @@ function About() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1500px] px-6 lg:px-12 mt-40">
+      <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mt-24 sm:mt-40">
         <Reveal>
-          <p className="eyebrow mb-6">Our Promise</p>
+          <p className="eyebrow mb-4 sm:mb-6">Our Promise</p>
         </Reveal>
         <Reveal delay={100}>
-          <h2 className="font-display text-5xl md:text-6xl text-bone leading-[1.04] max-w-3xl">
+          <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.04] max-w-3xl">
             What we will never do.
           </h2>
         </Reveal>
-        <div className="mt-16 grid md:grid-cols-2 gap-px bg-hairline">
+        <div className="mt-10 sm:mt-16 grid md:grid-cols-2 gap-px bg-hairline">
           {[
             ["Never use parabens, sulphates or silicones.", "Not even traces."],
             ["Never test on animals.", "Not now. Not ever."],

@@ -1,5 +1,5 @@
 import { Order } from "@/types";
-import { COMPANY_DETAILS, TAX_RATES } from "@/lib/constants";
+import { COMPANY_DETAILS } from "@/lib/constants";
 import { ASSETS } from "@/data/products";
 import { useContactSettings } from "@/hooks/useContactSettings";
 import { Printer } from "lucide-react";
@@ -37,41 +37,33 @@ export function OrderInvoiceView({ order, items }: OrderInvoiceViewProps) {
     order.subtotal ?? displayItems.reduce((sum, item) => sum + item.price * item.qty, 0);
   const discountAmount = order.discountAmount ?? 0;
   const taxableBase = Math.max(0, subtotal - discountAmount);
-  const cgstAmount = Math.round((taxableBase * TAX_RATES.GST) / 2);
-  const sgstAmount = Math.round((taxableBase * TAX_RATES.GST) / 2);
-  const totalTax = order.taxAmount ?? cgstAmount + sgstAmount;
   const shippingAmount =
-    order.shippingCost ?? Math.max(0, order.totalAmount - (taxableBase + totalTax));
+    order.shippingCost ?? Math.max(0, order.totalAmount - taxableBase);
   const paymentLabel =
     order.paymentMethod === "upi"
       ? "UPI (DIGITAL)"
       : order.paymentMethod === "card"
         ? "PREPAID (CARD)"
-        : "CASH ON DELIVERY (COD)";
+        : "WHATSAPP PAYMENT";
 
   return (
     <div
       role="region"
-      aria-label="Tax Invoice Document"
-      className="bg-white text-neutral-900 p-8 md:p-12 border border-neutral-300 space-y-8 animate-fade-in shadow-lg font-sans"
+      aria-label="Order Invoice Document"
+      className="bg-white text-neutral-900 p-5 sm:p-8 md:p-12 border border-neutral-300 space-y-6 sm:space-y-8 animate-fade-in shadow-lg font-sans"
     >
       {/* Header */}
-      <div className="flex justify-between items-start border-b border-neutral-200 pb-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-neutral-200 pb-6 sm:pb-8">
         <div>
-          <img src={ASSETS.logoDark} alt={brandLabel} className="h-14 w-auto mb-2 object-contain" />
+          <img src={ASSETS.logoDark} alt={brandLabel} className="h-12 sm:h-14 w-auto mb-2 object-contain" />
           <h2 className="font-semibold text-xl tracking-wide uppercase font-mono text-emerald">
             {brandLabel}.
           </h2>
           <p className="text-xs text-neutral-500 mt-1">{COMPANY_DETAILS.legalName}</p>
-          {(settings.gstin || COMPANY_DETAILS.gstin) && (
-            <p className="text-[10px] text-neutral-400">
-              GSTIN: {settings.gstin || COMPANY_DETAILS.gstin}
-            </p>
-          )}
         </div>
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="text-sm font-mono uppercase tracking-wider font-semibold text-neutral-800">
-            TAX INVOICE
+            ORDER INVOICE
           </p>
           <p className="text-xs text-neutral-500 mt-1">
             Invoice #: {order.id.slice(0, 8).toUpperCase()}
@@ -112,8 +104,8 @@ export function OrderInvoiceView({ order, items }: OrderInvoiceViewProps) {
       </div>
 
       {/* Itemized Table */}
-      <div className="space-y-4">
-        <table className="w-full text-left text-xs border-collapse">
+      <div className="space-y-4 overflow-x-auto">
+        <table className="w-full min-w-[440px] text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-neutral-300 text-[10px] uppercase tracking-wider text-neutral-500 font-medium">
               <th className="py-2.5">Botanical Formulation</th>
@@ -142,17 +134,15 @@ export function OrderInvoiceView({ order, items }: OrderInvoiceViewProps) {
         </table>
       </div>
 
-      {/* Tax Analysis and Summary */}
+      {/* Order Summary */}
       <div className="border-t border-neutral-300 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-neutral-50 p-4 border border-neutral-200 text-[10px] text-neutral-500 space-y-1.5 h-fit">
           <p className="font-semibold uppercase text-neutral-700 tracking-wider">
-            GST Tax Split Details:
+            Billing &amp; Shipping Notes:
           </p>
-          <p>CGST (Central Tax @ 9.0%): ₹{cgstAmount.toLocaleString("en-IN")}</p>
-          <p>SGST (State Tax @ 9.0%): ₹{sgstAmount.toLocaleString("en-IN")}</p>
-          <p className="text-neutral-400 mt-1">
-            This invoice is system-generated and does not require a physical signature under
-            regional skincare guidelines.
+          <p>
+            This invoice is system-generated and summarizes your product total and delivery
+            charges cleanly without extra tax surcharges.
           </p>
         </div>
 
@@ -161,10 +151,12 @@ export function OrderInvoiceView({ order, items }: OrderInvoiceViewProps) {
             <span>Subtotal</span>
             <span>₹{subtotal.toLocaleString("en-IN")}</span>
           </div>
-          <div className="flex justify-between">
-            <span>GST (18% Cumulative)</span>
-            <span>₹{totalTax.toLocaleString("en-IN")}</span>
-          </div>
+          {discountAmount > 0 && (
+            <div className="flex justify-between text-emerald-700 font-medium">
+              <span>Discount{order.couponCode ? ` (${order.couponCode})` : ""}</span>
+              <span>- ₹{discountAmount.toLocaleString("en-IN")}</span>
+            </div>
+          )}
           <div className="flex justify-between">
             <span>Shipping</span>
             <span>
@@ -188,7 +180,7 @@ export function OrderInvoiceView({ order, items }: OrderInvoiceViewProps) {
           className="inline-flex items-center gap-2 px-6 py-2.5 bg-neutral-900 hover:bg-neutral-800 text-white text-[10px] uppercase tracking-widest font-semibold transition-colors"
         >
           <Printer className="w-3.5 h-3.5" />
-          <span>Print Tax Invoice</span>
+          <span>Print Invoice</span>
         </button>
       </div>
     </div>

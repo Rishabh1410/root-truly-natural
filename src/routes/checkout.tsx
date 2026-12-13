@@ -9,23 +9,24 @@ import { LinkButton } from "@/components/site/Button";
 import { Product, Order, OrderItem } from "@/types";
 import { showToast } from "@/lib/toast";
 import { useAuth } from "@/hooks/useAuth";
-import { buildOrderWhatsappUrl, dispatchServerWhatsappAlert } from "@/lib/whatsapp";
+import { Check } from "lucide-react";
 import { dispatchOrderEmailNotification } from "@/lib/orderEmail";
 import { CheckoutSuccessView } from "@/components/checkout/CheckoutSuccessView";
 import { orderRepository } from "@/repositories/orderRepository";
 import { supabase, isConfigured } from "@/lib/supabase";
-import { STATES, SHIPPING_RATES, TAX_RATES } from "@/lib/constants";
+import { COMPANY_DETAILS, STATES } from "@/lib/constants";
+import { calculateCouponBenefits, formatCouponOfferLabel } from "@/lib/coupons";
+import { useShippingConfig } from "@/hooks/useCmsData";
 import { InvoiceItem } from "@/components/orders";
 import {
-  Banknote,
   ArrowRight,
   ShoppingBag,
   Loader2,
   Tag,
-  Check,
   ShieldCheck,
   Smartphone,
   ChevronDown,
+  MessageCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/checkout")({
@@ -105,13 +106,11 @@ function Checkout() {
 
   // Coupon input on Checkout
   const [couponInput, setCouponInput] = useState(couponCode || "");
+  const shippingConfig = useShippingConfig();
+  const effectiveShippingMethod = shippingConfig.expressEnabled ? shippingMethod : "standard";
 
-  // Payment State: COD active now, UPI scheduled for next phase
+  // Payment State: WhatsApp confirmation active now, UPI scheduled for next phase
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "upi">("cod");
-
-  // Post-purchase interactive tools
-  const [confirmedWhatsappUrl, setConfirmedWhatsappUrl] = useState<string | null>(null);
-  const [whatsappAutoSent, setWhatsappAutoSent] = useState(false);
 
   // Pre-load products & saved addresses
   useEffect(() => {
@@ -225,14 +224,18 @@ function Checkout() {
     return rows.reduce((sum, r) => sum + r.product.price * r.qty, 0);
   }, [rows]);
 
+  const totalItemsQty = useMemo(() => {
+    return rows.reduce((sum, r) => sum + r.qty, 0);
+  }, [rows]);
+
   const activeCoupon = useMemo(() => {
     if (!couponCode || subtotal === 0) return null;
-    const res = adminService.validateCoupon(couponCode, subtotal);
+    const res = adminService.validateCoupon(couponCode, subtotal, totalItemsQty);
     return res.valid && res.coupon ? res.coupon : null;
-  }, [couponCode, subtotal]);
+  }, [couponCode, subtotal, totalItemsQty]);
 
-  const discountAmount = useMemo(() => {
-    if (!activeCoupon || subtotal === 0) return 0;
+  const orderDiscountAmount = useMemo(() => {
+    if (!activeCoupon || activeCoupon.target === "shipping" || subtotal === 0) return 0;
     if (activeCoupon.type === "percentage") {
       return Math.round(subtotal * (activeCoupon.value / 100));
     }
@@ -242,33 +245,56 @@ function Checkout() {
     return 0;
   }, [activeCoupon, subtotal]);
 
-  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+  const discountedSubtotal = Math.max(0, subtotal - orderDiscountAmount);
 
-  const shippingCost = useMemo(() => {
+  const configuredDeliveryFee = Math.max(0, Number(shippingConfig.deliveryFee || 0));
+  const freeShippingThreshold = Math.max(0, Number(shippingConfig.freeThreshold || 0));
+
+  const baseShippingCost = useMemo(() => {
     if (subtotal === 0) return 0;
-    if (shippingMethod === "express") return SHIPPING_RATES.EXPRESS;
-    return discountedSubtotal >= SHIPPING_RATES.FREE_THRESHOLD ? 0 : SHIPPING_RATES.STANDARD;
-  }, [subtotal, discountedSubtotal, shippingMethod]);
+    if (effectiveShippingMethod === "express") {
+      return Math.max(0, Number(shippingConfig.expressFee || 0));
+    }
+    if (freeShippingThreshold > 0 && discountedSubtotal >= freeShippingThreshold) {
+      return 0;
+    }
+    return configuredDeliveryFee;
+  }, [
+    subtotal,
+    discountedSubtotal,
+    effectiveShippingMethod,
+    shippingConfig.expressFee,
+    freeShippingThreshold,
+    configuredDeliveryFee,
+  ]);
 
-  const cgstAmount = useMemo(
-    () => Math.round((discountedSubtotal * TAX_RATES.GST) / 2),
-    [discountedSubtotal],
+  const couponBenefits = useMemo(
+    () =>
+      calculateCouponBenefits({
+        coupon: activeCoupon,
+        subtotal,
+        baseShipping: baseShippingCost,
+        shippingMethod: effectiveShippingMethod,
+      }),
+    [activeCoupon, subtotal, baseShippingCost, effectiveShippingMethod],
   );
-  const sgstAmount = useMemo(
-    () => Math.round((discountedSubtotal * TAX_RATES.GST) / 2),
-    [discountedSubtotal],
-  );
-  const calculatedTax = cgstAmount + sgstAmount;
 
-  const finalTotal = discountedSubtotal + shippingCost + calculatedTax;
+  const discountAmount = couponBenefits.orderDiscount;
+  const shippingCost = couponBenefits.finalShipping;
+  const calculatedTax = 0;
+
+  const finalTotal = discountedSubtotal + shippingCost;
 
   const handleApplyCoupon = () => {
     const clean = couponInput.trim().toUpperCase();
     if (!clean) return;
-    const validation = adminService.validateCoupon(clean, subtotal);
+    const validation = adminService.validateCoupon(clean, subtotal, totalItemsQty);
     if (validation.valid && validation.coupon) {
       setCouponCode(validation.coupon.code);
-      showToast.success("Coupon applied", `${validation.coupon.code} discount applied.`);
+      showToast.success(
+        "Coupon applied",
+        `${validation.coupon.code}: ${formatCouponOfferLabel(validation.coupon)}.`,
+      );
     } else {
       showToast.error("Invalid coupon", validation.error || "Code is invalid or expired.");
     }
@@ -285,8 +311,8 @@ function Checkout() {
 
     if (paymentMethod === "upi") {
       showToast.info(
-        "UPI Coming Soon",
-        "UPI payment integration will be enabled soon. Please choose Cash on Delivery (COD) for now.",
+        "Direct UPI Coming Soon",
+        "To complete your order now, select WhatsApp Order Payment — we will message you on WhatsApp soon.",
       );
       return;
     }
@@ -313,7 +339,7 @@ function Checkout() {
 
     // Process order immediately without artificial timers so user activation is preserved cleanly
     setCheckoutStep("processing");
-    setProcessingStatus("Finalizing your Cash on Delivery order...");
+    setProcessingStatus("Submitting your order request...");
     await completeOrderPlacement();
   };
 
@@ -417,34 +443,22 @@ function Checkout() {
 
       // Read latest ContactSettings directly (including syncing if client opened /checkout straight away)
       let latestContact = adminService.getContactSettings();
-      if (isConfigured && !latestContact.whatsappNumber) {
+      if (isConfigured && (!latestContact.notificationEmail || !latestContact.email)) {
         await adminService.syncFromSupabase();
         latestContact = adminService.getContactSettings();
       }
 
-      const whatsappEnabled =
-        Boolean(latestContact.whatsappOrdersEnabled) || Boolean(latestContact.whatsappNumber?.trim());
-      const whatsappUrl = whatsappEnabled
-        ? buildOrderWhatsappUrl(latestContact.whatsappNumber, finalOrder, snapshotItems)
-        : null;
-      setConfirmedWhatsappUrl(whatsappUrl);
-
-      const serverPush = whatsappEnabled
-        ? await dispatchServerWhatsappAlert(finalOrder, snapshotItems, {
-            ...latestContact,
-            whatsappOrdersEnabled: whatsappEnabled,
-          })
-        : { sent: false, channels: [] };
-      setWhatsappAutoSent(serverPush.sent);
-
       // Dispatch rich HTML order notification email with full details & direct customer WhatsApp CTA
-      void dispatchOrderEmailNotification({
+      const emailResult = await dispatchOrderEmailNotification({
         eventType: "order_placed",
         order: finalOrder,
         items: snapshotItems,
         customerPhoneOverride: user?.phone || finalOrder.phone,
         settings: latestContact,
       });
+      if (!emailResult.sent && emailResult.error) {
+        console.warn("[Checkout] Order email alert failed:", emailResult.error);
+      }
 
       setConfirmedSnapshot({
         items: snapshotItems,
@@ -457,17 +471,9 @@ function Checkout() {
       setCheckoutStep("confirmed");
       clearCart();
       showToast.success(
-        "COD Order Confirmed",
-        `Order placed successfully! Reference: ${finalOrder.id.slice(0, 8).toUpperCase()}`,
+        "Order Confirmed",
+        `To complete the order, you will get an update on WhatsApp soon. Ref: ${finalOrder.id.slice(0, 8).toUpperCase()}`,
       );
-
-      if (whatsappUrl && !serverPush.sent && typeof window !== "undefined") {
-        try {
-          window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-        } catch {
-          // Popup blocker safety: prominent WhatsApp button renders on confirmation view
-        }
-      }
     } catch (err) {
       console.error("Critical placement failure:", err);
       showToast.error(
@@ -508,26 +514,24 @@ function Checkout() {
         order={confirmedOrder}
         selectedState={selectedState}
         snapshot={confirmedSnapshot}
-        whatsappUrl={confirmedWhatsappUrl}
-        whatsappAutoSent={whatsappAutoSent}
       />
     );
   }
 
   // STEP 3: Base Checkout Form View
   return (
-    <div className="pt-32 pb-32 bg-ink min-h-screen">
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32 bg-ink min-h-screen">
       {/* Header section */}
-      <header className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-16">
+      <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-10 sm:mb-16">
         <Reveal>
-          <div className="flex items-center gap-2 mb-6">
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
             <ShieldCheck className="w-4 h-4 text-emerald" />
             <p className="eyebrow">Secure Formulation Gate</p>
           </div>
         </Reveal>
         <Reveal delay={100}>
           <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-4">
-            <h1 className="font-display text-5xl md:text-7xl text-bone leading-[1.02]">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl text-bone leading-[1.02]">
               Secure Checkout.
             </h1>
             <p className="text-[10px] tracking-widest uppercase text-bone/40">
@@ -564,9 +568,9 @@ function Checkout() {
           </div>
         </div>
       ) : (
-        <div className="mx-auto max-w-[1500px] px-6 lg:px-12 grid lg:grid-cols-12 gap-16">
+        <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Main Shipping / Payment form */}
-          <form onSubmit={handleCheckoutSubmit} className="lg:col-span-7 space-y-12">
+          <form onSubmit={handleCheckoutSubmit} className="lg:col-span-7 min-w-0 space-y-10 sm:space-y-12">
             {/* Address Selection Section (Only for Logged in Users with Saved Addresses) */}
             {user && savedAddresses.length > 0 && (
               <section className="bg-charcoal/40 border border-hairline p-6 space-y-4">
@@ -732,11 +736,11 @@ function Checkout() {
               </div>
             </Section>
 
-            {/* Payment Section: COD active now, UPI scheduled for later */}
-            <Section title="3. Payment Method">
-              <div className="bg-charcoal/50 border border-hairline p-6 space-y-6">
+            {/* Payment Section: WhatsApp Payment flow (Admin collects payment on WhatsApp) */}
+            <Section title="3. Payment & Completion">
+              <div className="bg-charcoal/50 border border-hairline p-4 sm:p-6 space-y-6">
                 {/* Payment Option Selector */}
-                <div className="flex gap-4 border-b border-hairline/40 pb-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 border-b border-hairline/40 pb-4">
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("cod")}
@@ -746,8 +750,8 @@ function Checkout() {
                         : "bg-transparent text-bone/65 border-hairline hover:border-bone/35"
                     }`}
                   >
-                    <Banknote className="w-4 h-4" />
-                    <span>Cash on Delivery (COD)</span>
+                    <MessageCircle className="w-4 h-4" />
+                    <span>WhatsApp Payment Update</span>
                   </button>
 
                   <button
@@ -760,7 +764,7 @@ function Checkout() {
                     }`}
                   >
                     <Smartphone className="w-4 h-4" />
-                    <span>UPI (Coming Soon)</span>
+                    <span>Online UPI (Coming Soon)</span>
                   </button>
                 </div>
 
@@ -768,29 +772,29 @@ function Checkout() {
                   <div className="space-y-3 bg-ink/40 border border-emerald/30 p-5">
                     <div className="flex items-center gap-2 text-emerald text-xs font-medium">
                       <Check className="w-4 h-4" />
-                      <span>Cash on Delivery Selected — Zero Advance Fee</span>
+                      <span>To complete the order, you will get an update on WhatsApp soon.</span>
                     </div>
                     <p className="text-xs text-bone/70 leading-relaxed">
-                      Pay ₹{finalTotal.toLocaleString("en-IN")} in cash when your handcrafted
-                      formulations arrive at your doorstep. Our courier partner confirms receipt
-                      immediately upon delivery.
+                      Order total: ₹{finalTotal.toLocaleString("en-IN")}. No payment is taken on
+                      this page — once placed, our team will message you on WhatsApp to confirm and
+                      collect payment.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-3 bg-ink/40 border border-hairline p-5">
                     <p className="text-xs text-bone font-medium">
-                      UPI Integration (Google Pay / PhonePe / BHIM) — Coming Soon
+                      Direct Online UPI Checkout — Coming Soon
                     </p>
                     <p className="text-[11px] text-bone/60 leading-relaxed">
-                      Direct UPI payment collection is scheduled for our next release. Please select{" "}
+                      Direct UPI gateway checkout is scheduled for a future release. Please select{" "}
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("cod")}
                         className="text-emerald underline font-medium"
                       >
-                        Cash on Delivery (COD)
+                        WhatsApp Payment Update
                       </button>{" "}
-                      to place your order right now.
+                      to place your order now.
                     </p>
                   </div>
                 )}
@@ -798,7 +802,7 @@ function Checkout() {
                 <div className="flex items-center gap-2 text-[10px] font-mono text-bone/45 pt-2 border-t border-hairline/30">
                   <ShieldCheck className="w-4 h-4 text-emerald" />
                   <span>
-                    PAY AT DOORSTEP: Every small-batch order is packed fresh upon COD confirmation.
+                    WHATSAPP ORDER DESK: To complete the order, you will get an update on WhatsApp soon.
                   </span>
                 </div>
               </div>
@@ -814,14 +818,14 @@ function Checkout() {
                   : "bg-bone text-charcoal border-bone hover:bg-transparent hover:text-bone"
               }`}
             >
-              <span>Place Cash on Delivery Order</span>
+              <span>Submit Order Request</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
           {/* Right Side Sticky Order Summary */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-            <div className="bg-charcoal p-10 border border-hairline space-y-8">
+          <aside className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start min-w-0">
+            <div className="bg-charcoal p-5 sm:p-10 border border-hairline space-y-6 sm:space-y-8">
               <p className="eyebrow">Your Botanical Selections</p>
 
               <ul className="space-y-6 divide-y divide-hairline/30">
@@ -853,32 +857,40 @@ function Checkout() {
 
               <div className="hairline" />
 
-              {/* Courier Mode Selection */}
-              <div className="space-y-3">
-                <p className="eyebrow text-[10px] text-bone/45">Courier Logistic Tier</p>
-                <div className="grid grid-cols-2 gap-2 bg-ink/40 p-2 border border-hairline text-[10px]">
-                  <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
-                    <input
-                      type="radio"
-                      name="shipping-tier"
-                      checked={shippingMethod === "standard"}
-                      onChange={() => setShippingMethod("standard")}
-                      className="accent-bone"
-                    />
-                    <span>Standard {discountedSubtotal >= 1500 ? "(Free)" : "(₹99)"}</span>
-                  </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
-                    <input
-                      type="radio"
-                      name="shipping-tier"
-                      checked={shippingMethod === "express"}
-                      onChange={() => setShippingMethod("express")}
-                      className="accent-bone"
-                    />
-                    <span>Express (₹250)</span>
-                  </label>
+              {/* Courier Mode Selection (only when Express delivery is enabled in Inventory) */}
+              {shippingConfig.expressEnabled && (
+                <div className="space-y-3">
+                  <p className="eyebrow text-[10px] text-bone/45">Courier Logistic Tier</p>
+                  <div className="grid grid-cols-2 gap-2 bg-ink/40 p-2 border border-hairline text-[10px]">
+                    <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
+                      <input
+                        type="radio"
+                        name="shipping-tier"
+                        checked={effectiveShippingMethod === "standard"}
+                        onChange={() => setShippingMethod("standard")}
+                        className="accent-bone"
+                      />
+                      <span>
+                        Standard{" "}
+                        {configuredDeliveryFee === 0 ||
+                        (freeShippingThreshold > 0 && discountedSubtotal >= freeShippingThreshold)
+                          ? "(Free)"
+                          : `(₹${configuredDeliveryFee})`}
+                      </span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer text-bone/80">
+                      <input
+                        type="radio"
+                        name="shipping-tier"
+                        checked={effectiveShippingMethod === "express"}
+                        onChange={() => setShippingMethod("express")}
+                        className="accent-bone"
+                      />
+                      <span>Express (₹{Math.max(0, Number(shippingConfig.expressFee || 0))})</span>
+                    </label>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Coupon Input on Checkout */}
               <div className="space-y-2">
@@ -906,7 +918,11 @@ function Checkout() {
                   <div className="flex items-center justify-between bg-emerald/10 border border-emerald/25 px-3 py-2 text-xs text-emerald">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Check className="w-3.5 h-3.5" />
-                      Active: {activeCoupon.code} (-₹{discountAmount.toLocaleString("en-IN")})
+                      Active: {activeCoupon.code} (
+                      {couponBenefits.totalSavings > 0
+                        ? `-₹${couponBenefits.totalSavings.toLocaleString("en-IN")}`
+                        : formatCouponOfferLabel(activeCoupon)}
+                      )
                     </span>
                     <button
                       type="button"
@@ -936,34 +952,43 @@ function Checkout() {
                   </div>
                 )}
 
-                <div className="flex justify-between">
-                  <span className="text-bone/55">Estimated Tax (18% GST)</span>
-                  <span>₹{calculatedTax.toLocaleString("en-IN")}</span>
-                </div>
+                {couponBenefits.shippingDiscount > 0 && (
+                  <div className="flex justify-between text-emerald">
+                    <span>Delivery Offer ({activeCoupon?.code})</span>
+                    <span>- ₹{couponBenefits.shippingDiscount.toLocaleString("en-IN")}</span>
+                  </div>
+                )}
 
                 <div className="flex justify-between">
-                  <span className="text-bone/55">Skincare Shipping</span>
-                  <span>{shippingCost === 0 ? "Complimentary" : `₹${shippingCost}`}</span>
+                  <span className="text-bone/55">Delivery Fee (Per Order)</span>
+                  <span className={shippingCost === 0 ? "text-emerald" : ""}>
+                    {couponBenefits.shippingDiscount > 0 && baseShippingCost > 0 && (
+                      <span className="line-through text-bone/35 mr-1.5">
+                        ₹{baseShippingCost}
+                      </span>
+                    )}
+                    {shippingCost === 0 ? "Complimentary" : `₹${shippingCost}`}
+                  </span>
                 </div>
 
                 <div className="hairline" />
 
                 <div className="flex justify-between text-bone font-display text-2xl pt-2">
-                  <span>Total (COD)</span>
+                  <span>Order Total</span>
                   <span className="text-emerald">₹{finalTotal.toLocaleString("en-IN")}</span>
                 </div>
               </div>
 
-              {/* COD verification badge */}
+              {/* WhatsApp payment confirmation note */}
               <div className="bg-ink/30 border border-hairline p-4 text-[10px] leading-relaxed text-bone/45 space-y-1 flex items-start gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-emerald shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-bone/60 uppercase tracking-widest text-[8px]">
-                    Verified COD Dispatch
+                    WhatsApp Order Confirmation
                   </p>
                   <p>
-                    No card or UPI details required right now. Pay safely in cash upon doorstep
-                    delivery.
+                    To complete the order, you will get an update on WhatsApp soon. Your bill will
+                    be emailed once payment is confirmed.
                   </p>
                 </div>
               </div>

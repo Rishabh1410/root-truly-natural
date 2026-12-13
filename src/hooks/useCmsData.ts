@@ -4,6 +4,7 @@ import {
   DEFAULT_HOMEPAGE_COPY,
   DEFAULT_HOMEPAGE_MEDIA,
   DEFAULT_REEL,
+  DEFAULT_SHIPPING_CONFIG,
 } from "@/services/adminService";
 import {
   FeaturedReel,
@@ -12,6 +13,7 @@ import {
   HomepageMedia,
   InstagramConfig,
   InstagramTile,
+  ShippingConfig,
   Testimonial,
 } from "@/types";
 
@@ -97,5 +99,13 @@ export function useHomepageCopy(): HomepageCopy {
     DEFAULT_HOMEPAGE_COPY,
     () => adminService.getHomepageCopy(),
     "root-homepage-copy-change",
+  );
+}
+
+export function useShippingConfig(): ShippingConfig {
+  return useSyncedCmsSlice<ShippingConfig>(
+    DEFAULT_SHIPPING_CONFIG,
+    () => adminService.getShippingConfig(),
+    "root-shipping-change",
   );
 }

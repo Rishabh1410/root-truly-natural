@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { Order } from "@/types";
 import { orderRepository } from "@/repositories/orderRepository";
+import { adminService } from "@/services/adminService";
+import { dispatchCustomerBillEmail } from "@/lib/orderEmail";
 import { showToast } from "@/lib/toast";
 import {
   Package,
@@ -16,6 +18,7 @@ import {
   Clock,
   Loader2,
   MessageCircle,
+  Mail,
 } from "lucide-react";
 import { buildCustomerWhatsappUrl } from "@/lib/whatsapp";
 
@@ -30,7 +33,7 @@ const STATUS_BADGE_MAP: Record<Order["status"], string> = {
   refunded: "bg-emerald/10 border-emerald/30 text-emerald",
 };
 
-/** Admin panel for viewing, filtering, tracking, and updating all customer COD/online orders. */
+/** Admin panel for viewing, filtering, tracking, and updating customer orders & mailing paid bills. */
 export function OrdersManager() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,7 +48,10 @@ export function OrdersManager() {
     useState<NonNullable<Order["paymentStatus"]>>("pending");
   const [editCarrier, setEditCarrier] = useState("");
   const [editTrackingNum, setEditTrackingNum] = useState("");
+  const [editTrackingUrl, setEditTrackingUrl] = useState("");
   const [editRefundStatus, setEditRefundStatus] = useState<Order["refundStatus"]>("none");
+  const [mailBillWhenPaid, setMailBillWhenPaid] = useState(true);
+  const [sendingBill, setSendingBill] = useState(false);
 
   const loadOrders = async () => {
     setLoading(true);
@@ -105,27 +111,102 @@ export function OrdersManager() {
     setEditPaymentStatus(order.paymentStatus || "pending");
     setEditCarrier(order.carrier || "Delhivery Safe Skincare Division");
     setEditTrackingNum(order.trackingNumber || "");
+    setEditTrackingUrl(order.trackingUrl || "");
     setEditRefundStatus(order.refundStatus || "none");
+    setMailBillWhenPaid(true);
+  };
+
+  const sendPaidBillToCustomer = async (order: Order) => {
+    await adminService.loadPrivateSettingsAsync();
+    const res = await dispatchCustomerBillEmail({
+      order,
+      settings: adminService.getContactSettings(),
+    });
+    return res;
+  };
+
+  const handleMarkPaymentDoneAndMailBill = async () => {
+    if (!selectedOrder) return;
+    setSendingBill(true);
+    try {
+      const nextStatus: Order["status"] =
+        selectedOrder.status === "pending" ? "processing" : editStatus;
+      const updated = await orderRepository.updateOrder(selectedOrder.id, {
+        status: nextStatus,
+        paymentStatus: "collected",
+        carrier: editCarrier.trim(),
+        trackingNumber: editTrackingNum.trim(),
+        trackingUrl: editTrackingUrl.trim(),
+        refundStatus: editRefundStatus,
+      });
+
+      if (!updated) {
+        showToast.error("Update Failed", "Could not mark payment as done.");
+        return;
+      }
+
+      setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+      setSelectedOrder(updated);
+      setEditPaymentStatus("collected");
+      setEditStatus(updated.status);
+
+      const billRes = await sendPaidBillToCustomer(updated);
+      if (billRes.sent) {
+        showToast.success(
+          "Payment Done & Bill Emailed",
+          `Marked paid and emailed bill to ${updated.email} via ${billRes.provider || "email"}.`,
+        );
+      } else {
+        showToast.warning(
+          "Payment Marked Done (Email Skipped)",
+          billRes.error || "Configure an email provider in Admin -> Contact & Settings to mail bills.",
+        );
+      }
+      setSelectedOrder(null);
+    } finally {
+      setSendingBill(false);
+    }
   };
 
   const handleSaveOrderUpdates = async () => {
     if (!selectedOrder) return;
+
+    const wasPaid =
+      selectedOrder.paymentStatus === "collected" || selectedOrder.paymentStatus === "completed";
+    const isNowPaid = editPaymentStatus === "collected" || editPaymentStatus === "completed";
 
     const updated = await orderRepository.updateOrder(selectedOrder.id, {
       status: editStatus,
       paymentStatus: editPaymentStatus,
       carrier: editCarrier.trim(),
       trackingNumber: editTrackingNum.trim(),
+      trackingUrl: editTrackingUrl.trim(),
       refundStatus: editRefundStatus,
     });
 
     if (updated) {
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
       setSelectedOrder(updated);
-      showToast.success(
-        "Order Updated",
-        `Order #${updated.id.slice(0, 8).toUpperCase()} set to ${updated.status.toUpperCase()}.`,
-      );
+
+      if (!wasPaid && isNowPaid && mailBillWhenPaid) {
+        const billRes = await sendPaidBillToCustomer(updated);
+        if (billRes.sent) {
+          showToast.success(
+            "Order Updated & Bill Emailed",
+            `Payment marked done and bill mailed to ${updated.email}.`,
+          );
+        } else {
+          showToast.warning(
+            "Order Updated (Bill Email Pending)",
+            billRes.error || "Order saved, but email provider is not configured.",
+          );
+        }
+      } else {
+        showToast.success(
+          "Order Updated",
+          `Order #${updated.id.slice(0, 8).toUpperCase()} set to ${updated.status.toUpperCase()}.`,
+        );
+      }
       setSelectedOrder(null);
     } else {
       showToast.error("Update Failed", "Could not update order record.");
@@ -277,10 +358,21 @@ export function OrdersManager() {
                     </td>
                     <td className="p-4">
                       <span className="inline-block text-[9px] tracking-wider uppercase font-mono px-2 py-0.5 border border-hairline bg-bone/5 text-bone">
-                        {(order.paymentMethod || "cod").toUpperCase()}
+                        {order.paymentMethod === "cod"
+                          ? "WHATSAPP"
+                          : (order.paymentMethod || "whatsapp").toUpperCase()}
                       </span>
-                      <p className="text-[9px] text-bone/45 uppercase mt-1">
-                        {order.paymentStatus || "pending"}
+                      <p
+                        className={`text-[9px] uppercase mt-1 ${
+                          order.paymentStatus === "collected" ||
+                          order.paymentStatus === "completed"
+                            ? "text-emerald font-semibold"
+                            : "text-amber-400"
+                        }`}
+                      >
+                        {order.paymentStatus === "collected" || order.paymentStatus === "completed"
+                          ? "PAYMENT DONE"
+                          : order.paymentStatus || "pending"}
                       </p>
                     </td>
                     <td className="p-4 font-mono text-bone/65 text-[11px]">
@@ -321,8 +413,8 @@ export function OrdersManager() {
 
       {/* Order Detail & Edit Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="border border-hairline bg-charcoal w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="border border-hairline bg-charcoal w-full max-w-2xl max-h-[90dvh] overflow-y-auto p-4 sm:p-6 md:p-8 space-y-6">
             <div className="flex justify-between items-start border-b border-hairline pb-4">
               <div>
                 <p className="eyebrow text-bone/45 mb-1">Order Management</p>
@@ -423,7 +515,7 @@ export function OrdersManager() {
 
                 <label className="block">
                   <span className="eyebrow text-bone/55 block mb-1">
-                    Payment Status ({(selectedOrder.paymentMethod || "cod").toUpperCase()})
+                    Payment Status ({selectedOrder.paymentMethod === "cod" ? "WHATSAPP" : (selectedOrder.paymentMethod || "whatsapp").toUpperCase()})
                   </span>
                   <select
                     value={editPaymentStatus}
@@ -432,14 +524,25 @@ export function OrdersManager() {
                     }
                     className="w-full bg-charcoal border border-hairline text-bone text-xs px-3 py-2 outline-none focus:border-emerald"
                   >
-                    <option value="pending">PENDING (COD DUE)</option>
-                    <option value="collected">COLLECTED ON DELIVERY</option>
-                    <option value="completed">COMPLETED</option>
+                    <option value="pending">PENDING (WHATSAPP PAYMENT DUE)</option>
+                    <option value="collected">PAYMENT DONE (PAID)</option>
+                    <option value="completed">COMPLETED (PAID)</option>
+                    <option value="failed">FAILED</option>
                     <option value="refunded">REFUNDED</option>
                   </select>
                 </label>
 
-                <div className="grid grid-cols-2 gap-2">
+                <label className="flex items-center gap-2 text-[11px] text-bone/75 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={mailBillWhenPaid}
+                    onChange={(e) => setMailBillWhenPaid(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-emerald"
+                  />
+                  <span>Mail bill to buyer automatically when payment is marked Done</span>
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className="block">
                     <span className="eyebrow text-bone/55 block mb-1">Carrier</span>
                     <input
@@ -450,15 +553,29 @@ export function OrdersManager() {
                     />
                   </label>
                   <label className="block">
-                    <span className="eyebrow text-bone/55 block mb-1">Tracking #</span>
+                    <span className="eyebrow text-bone/55 block mb-1">Tracking ID #</span>
                     <input
                       type="text"
                       value={editTrackingNum}
                       onChange={(e) => setEditTrackingNum(e.target.value)}
-                      className="w-full bg-transparent border-b border-hairline focus:border-emerald outline-none py-1.5 text-bone font-mono"
+                      placeholder="Auto-generated when Paid"
+                      className="w-full bg-transparent border-b border-hairline focus:border-emerald outline-none py-1.5 text-bone font-mono placeholder:text-bone/25"
                     />
                   </label>
                 </div>
+
+                <label className="block">
+                  <span className="eyebrow text-bone/55 block mb-1">
+                    Tracking Link (Shown as Track Order Button to Customer)
+                  </span>
+                  <input
+                    type="url"
+                    value={editTrackingUrl}
+                    onChange={(e) => setEditTrackingUrl(e.target.value)}
+                    placeholder="https://www.delhivery.com/track/package/..."
+                    className="w-full bg-transparent border-b border-hairline focus:border-emerald outline-none py-1.5 text-bone font-mono placeholder:text-bone/25"
+                  />
+                </label>
 
                 <label className="block">
                   <span className="eyebrow text-bone/55 block mb-1 flex items-center gap-1">
@@ -489,10 +606,49 @@ export function OrdersManager() {
                   </div>
                 )}
 
+                {selectedOrder.paymentStatus !== "collected" &&
+                selectedOrder.paymentStatus !== "completed" ? (
+                  <button
+                    type="button"
+                    disabled={sendingBill}
+                    onClick={handleMarkPaymentDoneAndMailBill}
+                    className="w-full py-3 bg-emerald hover:bg-forest disabled:opacity-50 text-[10px] tracking-widest uppercase text-bone font-bold transition-colors mt-2 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {sendingBill ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Mail className="w-3.5 h-3.5" />
+                    )}
+                    Mark Payment Done &amp; Mail Bill
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={sendingBill}
+                    onClick={async () => {
+                      setSendingBill(true);
+                      try {
+                        const res = await sendPaidBillToCustomer(selectedOrder);
+                        if (res.sent) {
+                          showToast.success("Bill Emailed", `Sent paid bill to ${selectedOrder.email}.`);
+                        } else {
+                          showToast.error("Email Failed", res.error || "Unable to send bill email.");
+                        }
+                      } finally {
+                        setSendingBill(false);
+                      }
+                    }}
+                    className="w-full py-2.5 border border-emerald/40 hover:bg-emerald/15 disabled:opacity-50 text-[10px] tracking-widest uppercase text-emerald font-semibold transition-colors mt-2 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    Resend Paid Bill Email to Buyer
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={handleSaveOrderUpdates}
-                  className="w-full py-3 bg-emerald hover:bg-forest text-[10px] tracking-widest uppercase text-bone font-bold transition-colors mt-2"
+                  className="w-full py-2.5 border border-hairline hover:border-bone text-[10px] tracking-widest uppercase text-bone font-semibold transition-colors cursor-pointer"
                 >
                   Save Order Changes
                 </button>

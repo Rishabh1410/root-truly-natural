@@ -33,14 +33,29 @@ export function SiteNav() {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-ink/85 backdrop-blur-md border-b border-hairline">
-      <div className="mx-auto max-w-[1500px] px-6 lg:px-12 flex items-center justify-between h-16 lg:h-20">
-        <Link to="/" className="flex items-center gap-3 group" aria-label={settings.brandName || "Root — Truly Natural"}>
+    <header className="fixed top-0 left-0 right-0 z-50">
+      <div className="relative z-20 bg-ink/90 backdrop-blur-md border-b border-hairline">
+        <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 flex items-center justify-between h-16 lg:h-20">
+        <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-3 group shrink-0" aria-label={settings.brandName || "Root — Truly Natural"}>
           <img
             src={media.logoUrl || ASSETS.logo}
             alt={settings.brandName || "Root"}
-            className="h-11 w-auto lg:h-12 object-contain"
+            className="h-10 sm:h-11 w-auto lg:h-12 object-contain"
           />
           <span className="hidden sm:block text-bone/90 tracking-[0.28em] text-[11px] font-medium">
             {brandTitle}
@@ -60,11 +75,12 @@ export function SiteNav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3.5 sm:gap-5">
           <Link
             to="/search"
             aria-label="Search"
-            className="text-bone/80 hover:text-bone hidden sm:block"
+            onClick={() => setOpen(false)}
+            className="text-bone/80 hover:text-bone p-1"
           >
             <SearchIcon />
           </Link>
@@ -72,66 +88,90 @@ export function SiteNav() {
             to="/account"
             aria-label={displaySignedIn ? `Account (${user?.email})` : "Account"}
             title={displaySignedIn ? `Signed in as ${user?.email}` : "Account"}
-            className="relative text-bone/80 hover:text-bone hidden sm:block"
+            onClick={() => setOpen(false)}
+            className="relative text-bone/80 hover:text-bone p-1"
           >
             <UserIcon />
             {displaySignedIn && (
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald" />
+              <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald" />
             )}
           </Link>
           <Link
             to="/wishlist"
             aria-label="Wishlist"
-            className="relative text-bone/80 hover:text-bone"
+            onClick={() => setOpen(false)}
+            className="relative text-bone/80 hover:text-bone p-1"
           >
             <HeartIcon />
             {displayWishCount > 0 && <Badge>{displayWishCount}</Badge>}
           </Link>
-          <Link to="/cart" aria-label="Cart" className="relative text-bone/80 hover:text-bone">
+          <Link
+            to="/cart"
+            aria-label="Cart"
+            onClick={() => setOpen(false)}
+            className="relative text-bone/80 hover:text-bone p-1"
+          >
             <BagIcon />
             {displayCartCount > 0 && <Badge>{displayCartCount}</Badge>}
           </Link>
           <button
-            className="lg:hidden text-bone/80"
+            type="button"
+            className="lg:hidden text-bone/80 hover:text-bone p-2 -mr-2"
             aria-label="Menu"
+            aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             <MenuIcon open={open} />
           </button>
         </div>
+        </div>
       </div>
 
       {/* Mobile drawer */}
       <div
-        className={`lg:hidden fixed inset-0 top-16 bg-ink transition-opacity duration-500 ${
-          open ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`lg:hidden fixed inset-x-0 top-16 bottom-0 z-10 overflow-y-auto overscroll-contain bg-ink border-t border-hairline transition-opacity duration-300 ${
+          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
-        <nav className="flex flex-col px-6 py-10 gap-8">
+        <nav className="flex flex-col px-6 py-7 gap-5 pb-12">
           {nav.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               onClick={() => setOpen(false)}
-              className="font-display text-4xl text-bone"
+              className="font-display text-3xl sm:text-4xl text-bone py-1"
             >
               {item.label}
             </Link>
           ))}
-          <div className="border-t border-hairline pt-6 flex gap-8">
+          <div className="border-t border-hairline pt-6 mt-2 flex flex-wrap gap-6">
             <Link
               to="/search"
               onClick={() => setOpen(false)}
-              className="text-bone/75 hover:text-bone text-xs tracking-[0.2em] uppercase"
+              className="text-bone/80 hover:text-bone text-xs tracking-[0.2em] uppercase py-1"
             >
               Search
             </Link>
             <Link
               to="/account"
               onClick={() => setOpen(false)}
-              className="text-bone/75 hover:text-bone text-xs tracking-[0.2em] uppercase"
+              className="text-bone/80 hover:text-bone text-xs tracking-[0.2em] uppercase py-1"
             >
-              Account
+              {displaySignedIn ? `Account (${user?.fullName || "Signed in"})` : "Account"}
+            </Link>
+            <Link
+              to="/wishlist"
+              onClick={() => setOpen(false)}
+              className="text-bone/80 hover:text-bone text-xs tracking-[0.2em] uppercase py-1"
+            >
+              Wishlist ({displayWishCount})
+            </Link>
+            <Link
+              to="/cart"
+              onClick={() => setOpen(false)}
+              className="text-bone/80 hover:text-bone text-xs tracking-[0.2em] uppercase py-1"
+            >
+              Bag ({displayCartCount})
             </Link>
           </div>
         </nav>

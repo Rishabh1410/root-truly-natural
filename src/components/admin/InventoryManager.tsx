@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-import { Product, ProductVariant } from "@/types";
+import { Product, ProductVariant, ShippingConfig } from "@/types";
 import { shopService } from "@/services/shopService";
+import { adminService } from "@/services/adminService";
 import { useAuth } from "@/hooks/useAuth";
 import { SecurityLogger } from "@/lib/security";
 import { showToast } from "@/lib/toast";
 import { ASSETS } from "@/data/products";
 import { ProductImageUpload } from "./ProductImageUpload";
+import { Truck, Save } from "lucide-react";
 
 interface InventoryManagerProps {
   onBack: () => void;
@@ -19,6 +21,11 @@ export function InventoryManager({ onBack }: InventoryManagerProps) {
   // View states: 'list' | 'add' | 'edit'
   const [view, setView] = useState<"list" | "add" | "edit">("list");
   const [editingProductSlug, setEditingProductSlug] = useState<string | null>(null);
+
+  // Order-level Delivery Fee Settings (single fee per order, never per product)
+  const [shippingConfig, setShippingConfig] = useState<ShippingConfig>(() =>
+    adminService.getShippingConfig(),
+  );
 
   // Form states
   const [slug, setSlug] = useState("");
@@ -61,7 +68,29 @@ export function InventoryManager({ onBack }: InventoryManagerProps) {
 
   useEffect(() => {
     fetchProducts();
+    setShippingConfig(adminService.getShippingConfig());
   }, []);
+
+  const handleSaveShippingConfig = (e: React.FormEvent) => {
+    e.preventDefault();
+    const saved = adminService.saveShippingConfig(shippingConfig);
+    setShippingConfig(saved);
+    if (user) {
+      SecurityLogger.logAuditEvent(
+        { id: user.id, email: user.email, fullName: user.fullName || "Admin", role: "admin" },
+        "SHIPPING_CONFIG_UPDATE",
+        "Order Delivery Fee",
+        "Updated",
+        JSON.stringify(saved),
+      );
+    }
+    showToast.success(
+      "Delivery Fee Saved",
+      saved.deliveryFee > 0
+        ? `Single per-order delivery fee set to ₹${saved.deliveryFee}.`
+        : "Per-order delivery is set to Free (₹0).",
+    );
+  };
 
   // Auto-generate slug and SKU based on product name
   useEffect(() => {
@@ -366,6 +395,106 @@ export function InventoryManager({ onBack }: InventoryManagerProps) {
       {/* List view of active formulations */}
       {view === "list" && (
         <>
+          {/* Single Per-Order Delivery Fee Controls (Only in Inventory) */}
+          <form
+            onSubmit={handleSaveShippingConfig}
+            className="border border-emerald/25 bg-charcoal/40 p-6 space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline pb-3">
+              <div>
+                <h3 className="font-display text-xl text-bone flex items-center gap-2">
+                  <Truck className="w-4 h-4 text-emerald" />
+                  Order Delivery Fee (Single Flat Fee Per Order)
+                </h3>
+                <p className="text-[11px] text-bone/60 mt-0.5">
+                  Charged once per order — never multiplied per product or quantity. Leave ₹0 for
+                  free delivery. Use <span className="font-mono text-emerald">Coupons</span> to give
+                  delivery offers by amount or quantity.
+                </p>
+              </div>
+              <button
+                type="submit"
+                className="px-4 py-2.5 bg-emerald hover:bg-forest text-bone text-[10px] tracking-widest uppercase font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" /> Save Delivery Fee
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
+              <label className="block">
+                <span className="eyebrow text-bone/60 block mb-1.5">
+                  Delivery Fee Per Order (₹)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={shippingConfig.deliveryFee}
+                  onChange={(e) =>
+                    setShippingConfig({
+                      ...shippingConfig,
+                      deliveryFee: Math.max(0, Number(e.target.value || 0)),
+                    })
+                  }
+                  placeholder="0"
+                  className="w-full px-3 py-2 bg-ink border border-hairline text-bone text-xs font-mono focus:border-emerald outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="eyebrow text-bone/60 block mb-1.5">
+                  Auto Free Delivery Over Order Total ₹ (0 = Off)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={shippingConfig.freeThreshold || 0}
+                  onChange={(e) =>
+                    setShippingConfig({
+                      ...shippingConfig,
+                      freeThreshold: Math.max(0, Number(e.target.value || 0)),
+                    })
+                  }
+                  placeholder="0"
+                  className="w-full px-3 py-2 bg-ink border border-hairline text-bone text-xs font-mono focus:border-emerald outline-none"
+                />
+              </label>
+
+              <div className="space-y-2">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(shippingConfig.expressEnabled)}
+                    onChange={(e) =>
+                      setShippingConfig({
+                        ...shippingConfig,
+                        expressEnabled: e.target.checked,
+                      })
+                    }
+                    className="h-4 w-4 accent-emerald"
+                  />
+                  <span className="text-[11px] text-bone/80">
+                    Also offer optional Express Delivery
+                  </span>
+                </label>
+                {shippingConfig.expressEnabled && (
+                  <input
+                    type="number"
+                    min={0}
+                    value={shippingConfig.expressFee || 0}
+                    onChange={(e) =>
+                      setShippingConfig({
+                        ...shippingConfig,
+                        expressFee: Math.max(0, Number(e.target.value || 0)),
+                      })
+                    }
+                    placeholder="Express Fee Per Order (₹)"
+                    className="w-full px-3 py-1.5 bg-ink border border-hairline text-bone text-xs font-mono focus:border-emerald outline-none"
+                  />
+                )}
+              </div>
+            </div>
+          </form>
+
           {loading ? (
             <div className="py-20 text-center">
               <p className="eyebrow animate-pulse">Accessing warehouse files...</p>

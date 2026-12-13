@@ -66,7 +66,7 @@
   --secondary: var(--forest);
   --secondary-foreground: var(--bone);
   --muted: oklch(0.22 0.005 0);
-  --muted-foreground: oklch(0.65 0.01 80);
+  --muted-foreground: oklch(0.73 0.012 80);
   --accent: var(--emerald);
   --accent-foreground: var(--bone);
   --destructive: oklch(0.55 0.2 27);
@@ -89,12 +89,21 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
+    overflow-x: clip;
+  }
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
   }
   h1,
   h2,

@@ -10,18 +10,18 @@ export function Hero() {
   const copy = useHomepageCopy();
 
   return (
-    <section className="relative min-h-[100svh] bg-warm overflow-hidden flex items-end pt-32 pb-16 lg:pb-24">
+    <section className="relative min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5rem)] bg-warm overflow-hidden flex items-end pt-8 sm:pt-12 pb-12 sm:pb-16 lg:pb-24">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,0.06)_100%)]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1500px] w-full px-6 lg:px-12 grid lg:grid-cols-12 gap-10 items-end">
+      <div className="relative z-10 mx-auto max-w-[1500px] w-full px-4 sm:px-6 lg:px-12 grid lg:grid-cols-12 gap-8 sm:gap-10 items-end">
         <div className="lg:col-span-6 order-2 lg:order-1">
           <Reveal>
-            <p className="eyebrow text-ink/55 mb-8">{copy.heroEyebrow}</p>
+            <p className="eyebrow text-ink/55 mb-4 sm:mb-8">{copy.heroEyebrow}</p>
           </Reveal>
           <Reveal delay={120}>
-            <h1 className="font-display text-ink text-[18vw] sm:text-[14vw] lg:text-[9.5vw] leading-[0.92] tracking-[-0.02em]">
+            <h1 className="font-display text-ink text-[14vw] sm:text-[13vw] lg:text-[9.5vw] leading-[0.94] tracking-[-0.02em]">
               {copy.heroTitleLine1}
               <br />
               {copy.heroTitleLine2}
@@ -30,12 +30,12 @@ export function Hero() {
             </h1>
           </Reveal>
           <Reveal delay={300}>
-            <p className="mt-10 max-w-md text-ink/70 text-lg leading-relaxed">
+            <p className="mt-6 sm:mt-10 max-w-md text-ink/70 text-base sm:text-lg leading-relaxed">
               {copy.heroSubtitle}
             </p>
           </Reveal>
           <Reveal delay={420}>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-3">
               <LinkButton to="/shop" variant="warm">
                 {copy.heroPrimaryCta}
               </LinkButton>
@@ -78,7 +78,7 @@ export function Hero() {
           </Reveal>
           {media.heroTitle && (
             <Reveal delay={500}>
-              <div className="absolute -bottom-4 lg:-bottom-6 right-4 lg:right-6 bg-ink text-bone px-5 py-3 text-[10px] tracking-[0.24em] uppercase font-mono">
+              <div className="sm:absolute sm:-bottom-4 lg:-bottom-6 sm:right-4 lg:right-6 bg-ink text-bone px-4 sm:px-5 py-2.5 sm:py-3 text-[10px] tracking-[0.2em] sm:tracking-[0.24em] uppercase font-mono">
                 {media.heroTitle}
               </div>
             </Reveal>

@@ -88,6 +88,7 @@ export interface Order {
   items?: OrderItem[];
   // Extended fields for Tracking, Returns, and Refund Status
   trackingNumber?: string;
+  trackingUrl?: string;
   carrier?: string;
   trackingTimeline?: { status: string; date: string; description: string }[];
   returnReason?: string;
@@ -120,11 +121,19 @@ export interface SupabaseSession {
 export interface Coupon {
   code: string;
   type: "percentage" | "flat";
+  /** Whether the discount applies to the product subtotal ("order") or delivery fee ("shipping"). */
+  target?: "order" | "shipping";
   value: number;
   isActive: boolean;
   usageCount: number;
   maxUses?: number;
   minOrderAmount?: number;
+  /** Minimum total item quantity in bag required to unlock this coupon. */
+  minQuantity?: number;
+  /** How minOrderAmount and minQuantity combine when both are set: "all" (AND) or "any" (OR). */
+  conditionLogic?: "all" | "any";
+  /** When target === "shipping", whether Express shipping is also discounted/free. */
+  applyToExpress?: boolean;
   expiresAt?: string;
 }
 
@@ -243,6 +252,16 @@ export interface SaleConfig {
   bannerText: string;
   ctaText?: string;
   ctaLink?: string;
+}
+
+export interface ShippingConfig {
+  /** Single flat delivery fee charged once per order (never per product). 0 = free delivery. */
+  deliveryFee: number;
+  /** Optional minimum subtotal above which standard delivery becomes complimentary (0 = disabled). */
+  freeThreshold?: number;
+  /** Optional express delivery option toggle & per-order fee (disabled by default for single flat fee). */
+  expressEnabled?: boolean;
+  expressFee?: number;
 }
 
 export interface AdminPermissionEntry {

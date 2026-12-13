@@ -34,7 +34,10 @@ export function formatOrderWhatsappMessage(
   });
 
   const shortRef = String(safeOrder.id || "ORDER").slice(0, 8).toUpperCase();
-  const paymentLabel = String(safeOrder.paymentMethod || "cod").toUpperCase();
+  const paymentLabel =
+    safeOrder.paymentMethod === "cod"
+      ? "WHATSAPP PAYMENT"
+      : String(safeOrder.paymentMethod || "whatsapp").toUpperCase();
   const paymentStatus = String(safeOrder.paymentStatus || "pending").toUpperCase();
   const discount = Number(safeOrder.discountAmount ?? 0);
   const totalAmount = Number(safeOrder.totalAmount ?? 0);
@@ -83,7 +86,10 @@ export function buildCustomerWhatsappUrl(
     .replace(/_/g, " ")
     .toUpperCase();
   const totalAmount = Number(order.totalAmount ?? 0);
-  const paymentMethod = String(order.paymentMethod || "cod").toUpperCase();
+  const paymentMethod =
+    order.paymentMethod === "cod"
+      ? "WHATSAPP PAY"
+      : String(order.paymentMethod || "whatsapp").toUpperCase();
 
   const lines = [
     `Hello ${order.fullName || "Customer"},`,

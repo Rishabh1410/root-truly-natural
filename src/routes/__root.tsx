@@ -143,7 +143,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SiteNav />
-      <main className="min-h-screen">
+      <main className="min-h-screen overflow-x-clip pt-16 lg:pt-20">
         <SaleBanner />
         <Outlet />
       </main>

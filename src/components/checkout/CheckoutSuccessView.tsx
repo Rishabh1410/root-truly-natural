@@ -3,7 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { Order } from "@/types";
 import { COMPANY_DETAILS, STATES } from "@/lib/constants";
 import { OrderInvoiceView, OrderEmailPreview, InvoiceItem } from "@/components/orders";
-import { CheckCircle, Truck, Phone, FileText, Mail, MessageCircle } from "lucide-react";
+import { normalizeTrackingUrl } from "@/lib/tracking";
+import { CheckCircle, Truck, Phone, FileText, Mail, ExternalLink } from "lucide-react";
 
 interface CheckoutSuccessViewProps {
   order: Order;
@@ -15,16 +16,12 @@ interface CheckoutSuccessViewProps {
     shippingCost: number;
     taxAmount: number;
   } | null;
-  whatsappUrl: string | null;
-  whatsappAutoSent: boolean;
 }
 
 export function CheckoutSuccessView({
   order,
   selectedState,
   snapshot,
-  whatsappUrl,
-  whatsappAutoSent,
 }: CheckoutSuccessViewProps) {
   const [viewingInvoice, setViewingInvoice] = useState(false);
   const [viewingEmailPreview, setViewingEmailPreview] = useState(false);
@@ -40,20 +37,22 @@ export function CheckoutSuccessView({
 
   const displaySubtotal = snapshot?.subtotal ?? order.subtotal ?? order.totalAmount ?? 0;
   const displayDiscount = snapshot?.discountAmount ?? order.discountAmount ?? 0;
-  const displayTax = snapshot?.taxAmount ?? order.taxAmount ?? 0;
   const displayShipping = snapshot?.shippingCost ?? order.shippingCost ?? 0;
+  const isPaymentDone =
+    order.paymentStatus === "collected" || order.paymentStatus === "completed";
+  const activeTrackingUrl = isPaymentDone ? normalizeTrackingUrl(order.trackingUrl) : "";
   const stateLabel =
     order.state || STATES.find((s) => s.code === selectedState)?.name || selectedState || "India";
 
   return (
-    <div className="pt-32 pb-32 bg-ink min-h-screen">
-      <div className="mx-auto max-w-[900px] px-6">
-        <div className="text-center mb-16 space-y-6">
-          <CheckCircle className="w-16 h-16 text-emerald mx-auto stroke-[1.1]" />
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32 bg-ink min-h-screen">
+      <div className="mx-auto max-w-[900px] px-4 sm:px-6">
+        <div className="text-center mb-10 sm:mb-16 space-y-5 sm:space-y-6">
+          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-emerald mx-auto stroke-[1.1]" />
           <div className="space-y-2">
-            <p className="eyebrow text-emerald">Ritual Confirmed</p>
-            <h1 className="font-display text-5xl text-bone leading-tight">
-              Your formulations are secured.
+            <p className="eyebrow text-emerald">Order Received</p>
+            <h1 className="font-display text-3xl sm:text-5xl text-bone leading-tight">
+              To complete the order, you will get an update on WhatsApp soon.
             </h1>
             <p className="text-bone/55 text-xs tracking-wide">
               ORDER ID:{" "}
@@ -64,7 +63,7 @@ export function CheckoutSuccessView({
           </div>
         </div>
 
-        <div className="bg-charcoal border border-hairline p-8 lg:p-12 space-y-8 mb-10">
+        <div className="bg-charcoal border border-hairline p-5 sm:p-8 lg:p-12 space-y-8 mb-10">
           <div className="flex flex-col sm:flex-row justify-between border-b border-hairline pb-6 gap-4">
             <div>
               <p className="eyebrow text-bone/45 mb-1">Expected Delivery</p>
@@ -80,10 +79,29 @@ export function CheckoutSuccessView({
               </p>
             </div>
             <div>
-              <p className="eyebrow text-bone/45 mb-1">Tracking Code</p>
-              <p className="text-sm font-mono text-emerald font-semibold">
-                {order.trackingNumber || "Generating"}
-              </p>
+              <p className="eyebrow text-bone/45 mb-1">Tracking ID</p>
+              {isPaymentDone ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-mono text-emerald font-semibold">
+                    {order.trackingNumber || "Generating"}
+                  </p>
+                  {activeTrackingUrl && (
+                    <a
+                      href={activeTrackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald hover:bg-forest text-bone text-[10px] tracking-widest uppercase font-semibold transition-colors"
+                    >
+                      <span>Track Order</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs font-mono text-amber-400">
+                  Pending Payment (Activates after Admin marks Paid)
+                </p>
+              )}
             </div>
           </div>
 
@@ -104,7 +122,7 @@ export function CheckoutSuccessView({
             </div>
 
             <div>
-              <p className="eyebrow text-bone/45 mb-2">Checkout Summary (COD)</p>
+              <p className="eyebrow text-bone/45 mb-2">Order Summary</p>
               <div className="space-y-2 text-xs text-bone/70">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
@@ -117,16 +135,12 @@ export function CheckoutSuccessView({
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span>GST (18%)</span>
-                  <span>₹{displayTax.toLocaleString("en-IN")}</span>
-                </div>
-                <div className="flex justify-between">
                   <span>Shipping</span>
                   <span>{displayShipping === 0 ? "Complimentary" : `₹${displayShipping}`}</span>
                 </div>
                 <div className="hairline my-2" />
                 <div className="flex justify-between text-bone font-medium text-sm">
-                  <span>Amount Due on Delivery (COD)</span>
+                  <span>Order Total (WhatsApp Payment Pending)</span>
                   <span>₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}</span>
                 </div>
               </div>
@@ -136,11 +150,27 @@ export function CheckoutSuccessView({
           <div className="border-t border-hairline pt-8 grid sm:grid-cols-2 gap-4">
             <button
               type="button"
-              onClick={() => setViewingInvoice((v) => !v)}
-              className="flex items-center justify-center gap-2 px-6 py-4 border border-hairline hover:border-bone text-[11px] uppercase tracking-widest text-bone transition-all"
+              disabled={!isPaymentDone}
+              onClick={() => isPaymentDone && setViewingInvoice((v) => !v)}
+              title={
+                isPaymentDone
+                  ? "Generate or hide your official invoice"
+                  : "Invoice generation activates after Admin marks payment as Done"
+              }
+              className={`flex items-center justify-center gap-2 px-6 py-4 border text-[11px] uppercase tracking-widest transition-all ${
+                isPaymentDone
+                  ? "border-hairline hover:border-bone text-bone cursor-pointer"
+                  : "border-hairline/50 bg-ink/30 text-bone/40 opacity-60 cursor-not-allowed"
+              }`}
             >
-              <FileText className="w-4 h-4 text-bone/50" />
-              <span>{viewingInvoice ? "Hide PDF Invoice" : "Generate Invoice Receipt"}</span>
+              <FileText className="w-4 h-4 text-bone/50 shrink-0" />
+              <span>
+                {!isPaymentDone
+                  ? "Invoice Active After Payment"
+                  : viewingInvoice
+                    ? "Hide PDF Invoice"
+                    : "Generate Invoice Receipt"}
+              </span>
             </button>
 
             <button
@@ -148,7 +178,7 @@ export function CheckoutSuccessView({
               onClick={() => setViewingEmailPreview((v) => !v)}
               className="flex items-center justify-center gap-2 px-6 py-4 border border-hairline hover:border-bone text-[11px] uppercase tracking-widest text-bone transition-all"
             >
-              <Mail className="w-4 h-4 text-bone/50" />
+              <Mail className="w-4 h-4 text-bone/50 shrink-0" />
               <span>
                 {viewingEmailPreview ? "Hide Email Confirmation" : "Preview Confirmation Email"}
               </span>
@@ -156,7 +186,7 @@ export function CheckoutSuccessView({
           </div>
         </div>
 
-        {viewingInvoice && (
+        {isPaymentDone && viewingInvoice && (
           <div className="mb-10">
             <OrderInvoiceView order={order} items={snapshot?.items} />
           </div>
@@ -165,35 +195,6 @@ export function CheckoutSuccessView({
         {viewingEmailPreview && (
           <div className="mb-10">
             <OrderEmailPreview order={order} items={snapshot?.items} />
-          </div>
-        )}
-
-        {(whatsappUrl || whatsappAutoSent) && (
-          <div className="mb-8 border border-emerald/40 bg-emerald/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <MessageCircle className="w-5 h-5 text-emerald shrink-0 mt-0.5" />
-              <div>
-                <p className="eyebrow text-emerald">
-                  {whatsappAutoSent ? "WhatsApp Alert Dispatched" : "WhatsApp Order Dispatch"}
-                </p>
-                <p className="text-xs text-bone/80 mt-1">
-                  {whatsappAutoSent
-                    ? "Our team has received an automatic WhatsApp alert for your order. You can also open a direct chat below."
-                    : "Tap below to send your confirmed order details directly to our WhatsApp desk for priority packaging."}
-                </p>
-              </div>
-            </div>
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 px-5 py-3 bg-emerald hover:bg-forest text-bone text-[11px] tracking-widest uppercase font-semibold inline-flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Send Order on WhatsApp
-              </a>
-            )}
           </div>
         )}
 

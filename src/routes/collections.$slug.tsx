@@ -78,8 +78,8 @@ function Collection() {
     );
   }
   return (
-    <div className="pt-32 pb-32">
-      <header className="mx-auto max-w-[1500px] px-6 lg:px-12 mb-20">
+    <div className="pt-8 sm:pt-12 pb-20 sm:pb-32">
+      <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-12 sm:mb-20">
         <Reveal>
           <Link
             to="/collections"
