@@ -25,13 +25,14 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Handcrafted natural skincare made in small batches. Discover Glow Drops, Glow Face Pack and Herbal Shampoo — Pure. Gentle. Honest.",
+          "Pure, gentle, honest natural skincare and hair care made in small batches in India. Shop Glow Drops, Herbal Shampoo, Herbal Hair Oil, and Glow Face Pack.",
       },
       { property: "og:title", content: "Root — Truly Natural · Handcrafted Skincare" },
       {
         property: "og:description",
-        content: "Pure. Gentle. Honest. Handcrafted natural skincare made in small batches.",
+        content: "Pure. Gentle. Honest. Organic botanical skincare made in small batches in India.",
       },
+      { property: "og:url", content: "https://trulyroot.com/" },
       { property: "og:image", content: ASSETS.collection },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

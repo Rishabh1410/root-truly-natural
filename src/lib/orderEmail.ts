@@ -403,6 +403,17 @@ export function buildOrderNotificationEmail({
   };
 }
 
+async function getCurrentAccessToken(): Promise<string> {
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    return typeof session?.access_token === "string" ? session.access_token : "";
+  } catch {
+    return "";
+  }
+}
+
 /** Send an automated rich HTML order notification email through /api/order-email-alert. */
 export async function dispatchOrderEmailNotification(params: {
   eventType: OrderEmailEventType;
@@ -430,16 +441,18 @@ export async function dispatchOrderEmailNotification(params: {
     brandName: settings?.brandName || COMPANY_DETAILS.brandName,
   });
 
+  const accessToken = await getCurrentAccessToken();
+
   try {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
+
     const res = await fetch("/api/order-email-alert", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers,
       body: JSON.stringify({
-        to: settings?.notificationEmail?.trim() || settings?.email?.trim() || "",
-        fromEmail: settings?.emailSenderAddress?.trim() || "",
-        resendApiKey: settings?.resendApiKey?.trim() || "",
-        brevoApiKey: settings?.brevoApiKey?.trim() || "",
-        webhookUrl: settings?.emailWebhookUrl?.trim() || "",
         subject: built.subject,
         html: built.html,
         text: built.text,
@@ -634,16 +647,7 @@ export async function dispatchCustomerBillEmail(params: {
     supportEmail: settings?.email || COMPANY_DETAILS.supportEmail,
   });
 
-  let accessToken = "";
-  try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    accessToken =
-      typeof session?.access_token === "string" ? session.access_token : "";
-  } catch {
-    accessToken = "";
-  }
+  const accessToken = await getCurrentAccessToken();
 
   try {
     const headers: Record<string, string> = { "content-type": "application/json" };
@@ -656,10 +660,6 @@ export async function dispatchCustomerBillEmail(params: {
       headers,
       body: JSON.stringify({
         to: recipientEmail,
-        fromEmail: settings?.emailSenderAddress?.trim() || "",
-        resendApiKey: settings?.resendApiKey?.trim() || "",
-        brevoApiKey: settings?.brevoApiKey?.trim() || "",
-        webhookUrl: settings?.emailWebhookUrl?.trim() || "",
         subject: built.subject,
         html: built.html,
         text: built.text,

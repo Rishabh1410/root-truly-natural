@@ -26,7 +26,11 @@ import {
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
-    meta: [{ title: "Cart — Root" }, { name: "description", content: "Your Root bag." }],
+    meta: [
+      { title: "Cart — Root" },
+      { name: "description", content: "Your Root bag." },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
   }),
   component: CartPage,
 });

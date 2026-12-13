@@ -25,6 +25,7 @@ export const Route = createFileRoute("/wishlist")({
     meta: [
       { title: "Wishlist — Root" },
       { name: "description", content: "Your curated list of saved Root formulations." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: WishlistPage,

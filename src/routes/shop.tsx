@@ -9,17 +9,18 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
-      { title: "Shop — Root · Truly Natural" },
+      { title: "Shop Natural Skincare & Hair Care — Root · Truly Natural" },
       {
         name: "description",
         content:
-          "The full Root collection — Glow Drops, Glow Face Pack and Herbal Shampoo. Handcrafted in small batches.",
+          "Shop the complete Root — Truly Natural collection: Glow Drops, Herbal Shampoo, Herbal Hair Oil, and Glow Face Pack. Pure, gentle, honest skincare crafted in small batches.",
       },
       { property: "og:title", content: "Shop the Root Collection — Truly Natural" },
       {
         property: "og:description",
-        content: "Pure, gentle, honest skincare made by hand in small batches.",
+        content: "Pure, gentle, honest organic botanical skincare made by hand in small batches.",
       },
+      { property: "og:url", content: "https://trulyroot.com/shop" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Shop the Root Collection — Truly Natural" },

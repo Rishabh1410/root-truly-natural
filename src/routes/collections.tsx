@@ -5,14 +5,17 @@ import { Reveal } from "@/components/site/Reveal";
 export const Route = createFileRoute("/collections")({
   head: () => ({
     meta: [
-      { title: "Collections — Root" },
+      { title: "Collections — Root · Truly Natural" },
       {
         name: "description",
-        content: "Curated Root collections — by ritual, by ingredient, by season.",
+        content:
+          "Curated Root — Truly Natural collections by botanical ritual, ingredient, and season.",
       },
-      { property: "og:title", content: "Root Collections" },
+      { property: "og:title", content: "Root Collections — Truly Natural" },
       { property: "og:description", content: "Curated rituals — by ingredient, by season." },
+      { property: "og:url", content: "https://trulyroot.com/collections" },
     ],
+    links: [{ rel: "canonical", href: "https://trulyroot.com/collections" }],
   }),
   component: Collections,
 });

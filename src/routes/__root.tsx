@@ -74,24 +74,38 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Root — Truly Natural · Handcrafted Skincare" },
+      { title: "Root — Truly Natural · Pure. Gentle. Honest. Organic Skincare" },
       {
         name: "description",
         content:
-          "Root crafts pure, gentle and honest natural skincare in small batches — Glow Drops, Glow Face Pack and Herbal Shampoo.",
+          "Root — Truly Natural crafts pure, gentle, honest botanical skincare and hair care in small batches in India: Glow Drops, Herbal Shampoo, Herbal Hair Oil, and Glow Face Pack.",
+      },
+      {
+        name: "keywords",
+        content:
+          "Root Truly Natural, trulyroot, pure gentle honest skincare, organic natural skincare India, herbal hair oil, herbal shampoo, glow drops, glow face pack, cold-pressed botanical skincare",
       },
       { name: "author", content: "Root — Truly Natural" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "theme-color", content: "#0B0B0B" },
-      { property: "og:title", content: "Root — Truly Natural" },
+      { property: "og:site_name", content: "Root — Truly Natural" },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:title", content: "Root — Truly Natural · Pure. Gentle. Honest." },
       {
         property: "og:description",
-        content: "Pure. Gentle. Honest. Handcrafted natural skincare.",
+        content:
+          "Pure, gentle, honest botanical skincare and herbal hair care crafted in small batches in India.",
       },
+      { property: "og:image", content: "https://trulyroot.com/assets/root-collection.jpg" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@trulyroot" },
     ],
     links: [
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon.png" },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+      { rel: "shortcut icon", href: "/favicon.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },

@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { applySecurityHeaders } from "./lib/httpSecurity";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -16,99 +17,6 @@ async function getServerEntry(): Promise<ServerEntry> {
     );
   }
   return serverEntryPromise;
-}
-
-async function handleWhatsappOrderAlert(request: Request): Promise<Response> {
-  try {
-    const payload = (await request.json().catch(() => null)) as {
-      phone?: string;
-      apiKey?: string;
-      webhookUrl?: string;
-      message?: string;
-      order?: Record<string, unknown>;
-      items?: unknown[];
-    } | null;
-
-    if (!payload || !payload.message) {
-      return Response.json({ ok: false, error: "Missing order message payload" }, { status: 400 });
-    }
-
-    const phone = String(payload.phone || process.env?.WHATSAPP_ADMIN_PHONE || "").replace(/\D/g, "");
-    const apiKey = String(payload.apiKey || process.env?.CALLMEBOT_API_KEY || "").trim();
-    const webhookUrl = String(
-      payload.webhookUrl || process.env?.WHATSAPP_WEBHOOK_URL || "",
-    ).trim();
-
-    const channels: string[] = [];
-    const errors: string[] = [];
-
-    if (webhookUrl && /^https?:\/\//i.test(webhookUrl)) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6000);
-      try {
-        const res = await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            event: "order.created",
-            targetNumber: phone,
-            message: payload.message,
-            order: payload.order || null,
-            items: payload.items || [],
-            timestamp: new Date().toISOString(),
-          }),
-          signal: controller.signal,
-        });
-        if (res.ok) {
-          channels.push("webhook");
-        } else {
-          errors.push(`Webhook HTTP ${res.status}`);
-        }
-      } catch (err) {
-        errors.push(`Webhook error: ${err instanceof Error ? err.message : "unknown"}`);
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    if (phone && apiKey) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6000);
-      try {
-        const endpoint = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(payload.message)}&apikey=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(endpoint, { signal: controller.signal });
-        if (res.ok) {
-          channels.push("callmebot");
-        } else {
-          errors.push(`CallMeBot HTTP ${res.status}`);
-        }
-      } catch (err) {
-        errors.push(`CallMeBot error: ${err instanceof Error ? err.message : "unknown"}`);
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    if (channels.length === 0) {
-      return Response.json(
-        {
-          ok: false,
-          channels,
-          error:
-            errors.join("; ") ||
-            "No automated WhatsApp webhook or CallMeBot API key configured; client wa.me link active.",
-        },
-        { status: errors.length > 0 ? 502 : 200 },
-      );
-    }
-
-    return Response.json({ ok: true, channels });
-  } catch (err) {
-    return Response.json(
-      { ok: false, error: err instanceof Error ? err.message : "Server alert failure" },
-      { status: 500 },
-    );
-  }
 }
 
 // h3 swallows in-handler throws into a normal 500 Response with body
@@ -165,21 +73,18 @@ function addCacheHeaders(request: Request, response: Response): Response {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      const url = new URL(request.url);
-      if (url.pathname === "/api/whatsapp-order-alert" && request.method === "POST") {
-        return await handleWhatsappOrderAlert(request);
-      }
-
       const handler = await getServerEntry();
       const rawResponse = await handler.fetch(request, env, ctx);
       const cachedResponse = addCacheHeaders(request, rawResponse);
-      return await normalizeCatastrophicSsrResponse(cachedResponse);
+      const normalized = await normalizeCatastrophicSsrResponse(cachedResponse);
+      return applySecurityHeaders(request, normalized);
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
+      const errResponse = new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
       });
+      return applySecurityHeaders(request, errResponse);
     }
   },
 };

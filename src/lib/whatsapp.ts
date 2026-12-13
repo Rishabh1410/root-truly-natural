@@ -1,4 +1,5 @@
 import { ContactSettings, Order } from "@/types";
+import { supabase } from "@/lib/supabase";
 
 export interface WhatsappOrderItemInput {
   name?: string;
@@ -120,13 +121,26 @@ export async function dispatchServerWhatsappAlert(
   }
 
   try {
+    let accessToken = "";
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      accessToken = typeof session?.access_token === "string" ? session.access_token : "";
+    } catch {
+      accessToken = "";
+    }
+
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
+
     const res = await fetch("/api/whatsapp-order-alert", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers,
       body: JSON.stringify({
         phone: digits,
-        apiKey: settings.whatsappCallmebotKey?.trim() || "",
-        webhookUrl: settings.whatsappWebhookUrl?.trim() || "",
         message: formatOrderWhatsappMessage(order, items),
         order,
         items,

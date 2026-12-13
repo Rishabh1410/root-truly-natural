@@ -35,6 +35,7 @@ export const Route = createFileRoute("/checkout")({
     meta: [
       { title: "Checkout — Root" },
       { name: "description", content: "Complete your Root order." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: Checkout,

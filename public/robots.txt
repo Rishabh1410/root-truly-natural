@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /checkout
+Disallow: /account
+Disallow: /cart
+Disallow: /wishlist
+Disallow: /api/
 
 Sitemap: https://trulyroot.com/sitemap.xml

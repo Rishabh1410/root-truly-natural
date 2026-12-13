@@ -29,14 +29,18 @@ export const Route = createFileRoute("/collections/$slug")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.title} — Root` },
+          { title: `${loaderData.title} — Root · Truly Natural` },
           { name: "description", content: loaderData.desc },
-          { property: "og:title", content: `${loaderData.title} — Root` },
+          { property: "og:title", content: `${loaderData.title} — Root · Truly Natural` },
           { property: "og:description", content: loaderData.desc },
+          { property: "og:url", content: `https://trulyroot.com/collections/${params.slug}` },
         ]
+      : [],
+    links: params?.slug
+      ? [{ rel: "canonical", href: `https://trulyroot.com/collections/${params.slug}` }]
       : [],
   }),
   notFoundComponent: () => (

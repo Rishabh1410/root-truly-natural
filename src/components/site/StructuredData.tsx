@@ -31,7 +31,7 @@ export function OrganizationSchema() {
     },
     ...(settings.instagramUrl ? { sameAs: [settings.instagramUrl] } : {}),
     description:
-      "Root crafts pure, gentle and honest natural skincare in small batches — Glow Drops, Glow Face Pack and Herbal Shampoo.",
+      "Root crafts pure, gentle and honest natural skincare and hair care in small batches — Glow Drops, Herbal Shampoo, Herbal Hair Oil, and Glow Face Pack.",
     contactPoint: {
       "@type": "ContactPoint",
       email: settings.email || COMPANY_DETAILS.supportEmail,
@@ -80,6 +80,9 @@ export function LocalBusinessSchema() {
     address: {
       "@type": "PostalAddress",
       streetAddress: settings.address || COMPANY_DETAILS.facilityAddress,
+      addressLocality: "Pratapgarh",
+      addressRegion: "UP",
+      postalCode: "230402",
       addressCountry: "IN",
     },
   };

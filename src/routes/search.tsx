@@ -10,6 +10,7 @@ export const Route = createFileRoute("/search")({
     meta: [
       { title: "Search — Root" },
       { name: "description", content: "Search the Root collection." },
+      { name: "robots", content: "noindex, follow" },
     ],
   }),
   component: Search,

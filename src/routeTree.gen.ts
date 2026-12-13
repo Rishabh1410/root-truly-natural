@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as PoliciesRouteImport } from './routes/policies'
@@ -42,6 +43,11 @@ import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api.auth.goo
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/policies': typeof PoliciesRouteWithChildren
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
   '/account/orders': typeof AccountOrdersRoute
   '/api/order-email-alert': typeof ApiOrderEmailAlertRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/policies': typeof PoliciesRouteWithChildren
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
   '/account/orders': typeof AccountOrdersRoute
   '/api/order-email-alert': typeof ApiOrderEmailAlertRoute
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/policies': typeof PoliciesRouteWithChildren
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
   '/account/orders': typeof AccountOrdersRoute
   '/api/order-email-alert': typeof ApiOrderEmailAlertRoute
@@ -294,6 +303,7 @@ export interface FileRouteTypes {
     | '/policies'
     | '/search'
     | '/shop'
+    | '/sitemap.xml'
     | '/wishlist'
     | '/account/orders'
     | '/api/order-email-alert'
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | '/policies'
     | '/search'
     | '/shop'
+    | '/sitemap.xml'
     | '/wishlist'
     | '/account/orders'
     | '/api/order-email-alert'
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | '/policies'
     | '/search'
     | '/shop'
+    | '/sitemap.xml'
     | '/wishlist'
     | '/account/orders'
     | '/api/order-email-alert'
@@ -387,6 +399,7 @@ export interface RootRouteChildren {
   PoliciesRoute: typeof PoliciesRouteWithChildren
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WishlistRoute: typeof WishlistRoute
   ApiOrderEmailAlertRoute: typeof ApiOrderEmailAlertRoute
   ApiWhatsappOrderAlertRoute: typeof ApiWhatsappOrderAlertRoute
@@ -402,6 +415,13 @@ declare module '@tanstack/react-router' {
       path: '/wishlist'
       fullPath: '/wishlist'
       preLoaderRoute: typeof WishlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -666,6 +686,7 @@ const rootRouteChildren: RootRouteChildren = {
   PoliciesRoute: PoliciesRouteWithChildren,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   WishlistRoute: WishlistRoute,
   ApiOrderEmailAlertRoute: ApiOrderEmailAlertRoute,
   ApiWhatsappOrderAlertRoute: ApiWhatsappOrderAlertRoute,

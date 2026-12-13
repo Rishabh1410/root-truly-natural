@@ -2,6 +2,9 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { Reveal } from "@/components/site/Reveal";
 
 export const Route = createFileRoute("/account")({
+  head: () => ({
+    meta: [{ name: "robots", content: "noindex, nofollow" }],
+  }),
   component: AccountLayout,
 });
 
