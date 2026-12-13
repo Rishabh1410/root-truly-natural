@@ -301,6 +301,8 @@ function Checkout() {
     }
   };
 
+  const accountEmail = (user?.email || email || "").trim();
+
   // Checkout submission handler
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -310,7 +312,7 @@ function Checkout() {
       return;
     }
 
-    if (!email || !fullName || !address || !city || !postalCode || !phone) {
+    if (!accountEmail || !fullName || !address || !city || !postalCode || !phone) {
       showToast.error("Missing fields", "Please fill in all contact and shipping details.");
       return;
     }
@@ -321,26 +323,6 @@ function Checkout() {
         "To complete your order now, select WhatsApp Order Payment — we will message you on WhatsApp soon.",
       );
       return;
-    }
-
-    // Save guest address cache if guest checkout
-    if (!user) {
-      try {
-        localStorage.setItem(
-          "root-guest-address",
-          JSON.stringify({
-            fullName,
-            email,
-            phone,
-            address,
-            city,
-            postalCode,
-            stateCode: selectedState,
-          }),
-        );
-      } catch (err) {
-        console.error("Could not cache guest address", err);
-      }
     }
 
     // Process order immediately without artificial timers so user activation is preserved cleanly
@@ -354,7 +336,7 @@ function Checkout() {
       const stateName = STATES.find((s) => s.code === selectedState)?.name || selectedState;
       const orderData = {
         userId: user?.id,
-        email: email.trim(),
+        email: accountEmail,
         fullName: fullName.trim(),
         address: address.trim(),
         city: city.trim(),
@@ -675,19 +657,16 @@ function Checkout() {
             {/* Contact Details */}
             <Section title="1. Contact Coordinates">
               <div className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
+                <div className="block">
+                  <span className="eyebrow text-bone/55 block mb-2">
+                    Account Email <span className="text-emerald/80 ml-1">· Verified</span>
+                  </span>
+                  <div className="w-full border-b border-hairline py-3 text-bone/85 text-sm sm:text-base truncate select-all">
+                    {accountEmail}
+                  </div>
+                </div>
                 <label className="block">
-                  <span className="eyebrow text-bone/55 block mb-2">Email Address *</span>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="w-full bg-transparent border-b border-hairline focus:border-emerald outline-none py-3 text-bone transition-colors"
-                  />
-                </label>
-                <label className="block">
-                  <span className="eyebrow text-bone/55 block mb-2">Phone Number *</span>
+                  <span className="eyebrow text-bone/55 block mb-2">Phone / WhatsApp Number *</span>
                   <input
                     type="tel"
                     required
