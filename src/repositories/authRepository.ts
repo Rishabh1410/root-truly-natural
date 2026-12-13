@@ -234,6 +234,16 @@ export const authRepository = {
   },
 
   async signInWithGoogle(): Promise<string | null> {
+    if (isConfigured && typeof window !== "undefined") {
+      const nextPath =
+        window.location.pathname && window.location.pathname.startsWith("/")
+          ? `${window.location.pathname}${window.location.search || ""}`
+          : "/account";
+      const startUrl = `/api/auth/google/start?next=${encodeURIComponent(nextPath)}`;
+      window.location.assign(startUrl);
+      return startUrl;
+    }
+
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {

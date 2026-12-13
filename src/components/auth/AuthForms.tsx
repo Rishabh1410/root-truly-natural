@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { authService } from "@/services/authService";
 import { SecurityLogger } from "@/lib/security";
-import { ShieldCheck, Loader2 } from "lucide-react";
+import { ShieldCheck, Loader2, AlertCircle } from "lucide-react";
 
 export type AuthMode = "google";
 
@@ -12,10 +12,29 @@ interface AuthFormsProps {
 export function AuthForms({ onSuccess }: AuthFormsProps) {
   const [submitting, setSubmitting] = useState(false);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get("auth_error");
+    if (err) {
+      setAuthError(err);
+      params.delete("auth_error");
+      const remaining = params.toString();
+      const nextUrl = `${window.location.pathname}${remaining ? `?${remaining}` : ""}${window.location.hash || ""}`;
+      try {
+        window.history.replaceState(null, "", nextUrl);
+      } catch {
+        // ignore history error
+      }
+    }
+  }, []);
 
   const handleGoogleSignIn = async () => {
     setSubmitting(true);
     setFallbackUrl(null);
+    setAuthError(null);
     let navigating = false;
     try {
       SecurityLogger.logSecurityEvent(
@@ -52,6 +71,12 @@ export function AuthForms({ onSuccess }: AuthFormsProps) {
       </div>
 
       <div className="max-w-md space-y-6 pt-2">
+        {authError && (
+          <div className="border border-red-500/40 bg-red-500/10 p-4 flex items-start gap-3 text-xs text-red-200 leading-relaxed">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <span>{authError}</span>
+          </div>
+        )}
         <button
           type="button"
           onClick={handleGoogleSignIn}

@@ -36,6 +36,8 @@ import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
 import { Route as ApiWhatsappOrderAlertRouteImport } from './routes/api.whatsapp-order-alert'
 import { Route as ApiOrderEmailAlertRouteImport } from './routes/api.order-email-alert'
 import { Route as AccountOrdersRouteImport } from './routes/account.orders'
+import { Route as ApiAuthGoogleStartRouteImport } from './routes/api.auth.google.start'
+import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api.auth.google.callback'
 
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
@@ -172,6 +174,16 @@ const AccountOrdersRoute = AccountOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AccountRoute,
 } as any)
+const ApiAuthGoogleStartRoute = ApiAuthGoogleStartRouteImport.update({
+  id: '/api/auth/google/start',
+  path: '/api/auth/google/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthGoogleCallbackRoute = ApiAuthGoogleCallbackRouteImport.update({
+  id: '/api/auth/google/callback',
+  path: '/api/auth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -201,6 +213,8 @@ export interface FileRoutesByFullPath {
   '/policies/terms': typeof PoliciesTermsRoute
   '/product/$slug': typeof ProductSlugRoute
   '/account/': typeof AccountIndexRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -229,6 +243,8 @@ export interface FileRoutesByTo {
   '/policies/terms': typeof PoliciesTermsRoute
   '/product/$slug': typeof ProductSlugRoute
   '/account': typeof AccountIndexRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -259,6 +275,8 @@ export interface FileRoutesById {
   '/policies/terms': typeof PoliciesTermsRoute
   '/product/$slug': typeof ProductSlugRoute
   '/account/': typeof AccountIndexRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -290,6 +308,8 @@ export interface FileRouteTypes {
     | '/policies/terms'
     | '/product/$slug'
     | '/account/'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -318,6 +338,8 @@ export interface FileRouteTypes {
     | '/policies/terms'
     | '/product/$slug'
     | '/account'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
   id:
     | '__root__'
     | '/'
@@ -347,6 +369,8 @@ export interface FileRouteTypes {
     | '/policies/terms'
     | '/product/$slug'
     | '/account/'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -367,6 +391,8 @@ export interface RootRouteChildren {
   ApiOrderEmailAlertRoute: typeof ApiOrderEmailAlertRoute
   ApiWhatsappOrderAlertRoute: typeof ApiWhatsappOrderAlertRoute
   ProductSlugRoute: typeof ProductSlugRoute
+  ApiAuthGoogleCallbackRoute: typeof ApiAuthGoogleCallbackRoute
+  ApiAuthGoogleStartRoute: typeof ApiAuthGoogleStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -560,6 +586,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountOrdersRouteImport
       parentRoute: typeof AccountRoute
     }
+    '/api/auth/google/start': {
+      id: '/api/auth/google/start'
+      path: '/api/auth/google/start'
+      fullPath: '/api/auth/google/start'
+      preLoaderRoute: typeof ApiAuthGoogleStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/google/callback': {
+      id: '/api/auth/google/callback'
+      path: '/api/auth/google/callback'
+      fullPath: '/api/auth/google/callback'
+      preLoaderRoute: typeof ApiAuthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -630,6 +670,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOrderEmailAlertRoute: ApiOrderEmailAlertRoute,
   ApiWhatsappOrderAlertRoute: ApiWhatsappOrderAlertRoute,
   ProductSlugRoute: ProductSlugRoute,
+  ApiAuthGoogleCallbackRoute: ApiAuthGoogleCallbackRoute,
+  ApiAuthGoogleStartRoute: ApiAuthGoogleStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
