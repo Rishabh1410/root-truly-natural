@@ -12,7 +12,7 @@ export const ASSETS = {
   collection: "/assets/root-collection.jpg",
 };
 
-/** Maps legacy Lovable proxy or deprecated asset URLs to current static assets in /public/assets. */
+/** Maps legacy proxy or deprecated asset URLs to current static assets in /public/assets. */
 export function normalizeAssetUrl(url?: string): string {
   if (!url) return "";
   if (url === "/assets/root-logo.jpg") return ASSETS.logo;

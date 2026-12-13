@@ -11,7 +11,6 @@ import { Toaster } from "sonner";
 import { showToast } from "@/lib/toast";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SaleBanner } from "@/components/site/SaleBanner";
@@ -48,9 +47,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
   return (
     <div className="min-h-screen flex items-center justify-center bg-ink px-6">
       <div className="max-w-md text-center">
