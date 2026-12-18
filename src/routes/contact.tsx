@@ -7,31 +7,18 @@ import { adminService } from "@/services/adminService";
 import { showToast } from "@/lib/toast";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { LocalBusinessSchema } from "@/components/site/StructuredData";
+import { buildRouteSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Root · Truly Natural" },
-      {
-        name: "description",
-        content:
-          "Talk to us — email, Instagram, phone, or the contact form. We read and respond to every message.",
-      },
-      { property: "og:title", content: "Contact Root — Truly Natural" },
-      {
-        property: "og:description",
-        content: "Talk to us — email, Instagram, phone, or the contact form.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Contact Root — Truly Natural" },
-      {
-        name: "twitter:description",
-        content: "Talk to us — email, Instagram, phone, or the contact form.",
-      },
-    ],
-    links: [{ rel: "canonical", href: "https://trulyroot.com/contact" }],
-  }),
+  head: () =>
+    buildRouteSeo({
+      title: "Contact Root | Herbal Skincare Headquarters India — Root · Truly Natural",
+      description:
+        "Talk to Root — Truly Natural. Reach The Root Headquarter in Pratapgarh, UP, India by email, phone, Instagram, or our contact form.",
+      path: "/contact",
+      keywords:
+        "contact Root Truly Natural, Root Headquarter Pratapgarh, herbal skincare support India",
+    }),
   component: Contact,
 });
 

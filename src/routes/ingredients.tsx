@@ -2,36 +2,26 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ingredients } from "@/data/products";
 import { Reveal } from "@/components/site/Reveal";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { IngredientListSchema } from "@/components/site/StructuredData";
+import { buildRouteSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/ingredients")({
-  head: () => ({
-    meta: [
-      { title: "Ingredients — Root · Truly Natural" },
-      {
-        name: "description",
-        content: "Every ingredient we use, explained — origin, purpose, traditional use, benefit.",
-      },
-      { property: "og:title", content: "Ingredients — Root · Truly Natural" },
-      {
-        property: "og:description",
-        content: "Every ingredient we use, explained — origin, purpose, traditional use, benefit.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Ingredients — Root · Truly Natural" },
-      {
-        name: "twitter:description",
-        content: "Every ingredient we use, explained — origin, purpose, traditional use, benefit.",
-      },
-    ],
-    links: [{ rel: "canonical", href: "https://trulyroot.com/ingredients" }],
-  }),
+  head: () =>
+    buildRouteSeo({
+      title: "15 Herbal Skincare Ingredients | Ayurvedic Botanicals — Root · Truly Natural",
+      description:
+        "Discover the 15 Ayurvedic botanical ingredients used for ages in Root herbal skincare and hair care: Coconut Oil, Sweet Almond Oil, Sesame Oil, Black Seed Oil, Multani Mitti, Chandan, Mulethi, Neem, Rosemary, Methi, Alsi, Curry Leaves, Vegetable Glycerin, Tea Tree Oil & Kalonji.",
+      path: "/ingredients",
+      keywords:
+        "herbal skincare ingredients, ayurvedic skincare botanicals, multani mitti, chandan sandalwood, mulethi, neem, rosemary hair oil, methi fenugreek, kalonji black seed oil, sweet almond oil",
+    }),
   component: Ingredients,
 });
 
 function Ingredients() {
   return (
     <div className="pt-8 sm:pt-12 pb-20 sm:pb-24">
+      <IngredientListSchema />
       <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-14 sm:mb-24">
         <Breadcrumbs items={[{ label: "Ingredients" }]} dark className="mb-6 sm:mb-8" />
         <Reveal>

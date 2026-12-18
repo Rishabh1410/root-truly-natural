@@ -22,13 +22,13 @@ function PrivacyPolicyPage() {
       </P>
       <H2>What we collect</H2>
       <P>
-        Information you give us when placing an order, contacting us or subscribing to our
-        newsletter — your name, email, shipping address and order details.
+        Information you give us when placing an order or contacting us — your name, email, shipping
+        address, phone number, and order details.
       </P>
       <H2>How we use it</H2>
       <P>
-        To fulfil orders, respond to your messages and — only with your consent — send you
-        occasional letters about new arrivals and formulations.
+        To fulfil orders, share delivery updates, and respond cleanly to your queries and support
+        messages.
       </P>
       <H2>How we protect it</H2>
       <P>

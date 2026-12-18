@@ -1,22 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ASSETS } from "@/data/products";
 import { Reveal } from "@/components/site/Reveal";
+import { buildRouteSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/collections")({
-  head: () => ({
-    meta: [
-      { title: "Collections — Root · Truly Natural" },
-      {
-        name: "description",
-        content:
-          "Curated Root — Truly Natural collections by botanical formulation, ingredient, and season.",
-      },
-      { property: "og:title", content: "Root Collections — Truly Natural" },
-      { property: "og:description", content: "Curated collections — by ingredient, by season." },
-      { property: "og:url", content: "https://trulyroot.com/collections" },
-    ],
-    links: [{ rel: "canonical", href: "https://trulyroot.com/collections" }],
-  }),
+  head: () =>
+    buildRouteSeo({
+      title: "Herbal Skincare & Hair Care Collections | Root — Truly Natural",
+      description:
+        "Curated Root — Truly Natural herbal skincare and Ayurvedic hair care collections crafted in small batches in India.",
+      path: "/collections",
+      keywords:
+        "herbal skincare collections, glow edit, everyday herbal care, monsoon skincare edit, Root Truly Natural",
+    }),
   component: Collections,
 });
 

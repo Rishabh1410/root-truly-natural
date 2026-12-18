@@ -74,27 +74,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Root — Truly Natural · Pure. Gentle. Honest. Organic Skincare" },
+      { title: "Root — Truly Natural | 100% Pure Herbal Skincare & Ayurvedic Hair Care India" },
       {
         name: "description",
         content:
-          "Root — Truly Natural crafts pure, gentle, honest botanical skincare and hair care in small batches in India: Glow Drops, Herbal Shampoo, Herbal Hair Oil, and Glow Face Pack.",
+          "100% pure herbal skincare and Ayurvedic hair care handmade in small batches in India. Shop Saffron Glow Drops, Herbal Hair Oil, Herbal Shampoo & Glow Face Pack at trulyroot.com.",
       },
       {
         name: "keywords",
         content:
-          "Root Truly Natural, trulyroot, pure gentle honest skincare, organic natural skincare India, herbal hair oil, herbal shampoo, glow drops, glow face pack, ayurvedic botanical skincare",
+          "herbal skincare, herbal skincare India, ayurvedic skincare, natural skincare India, pure plant-based skincare, small batch herbal skincare, herbal hair oil, herbal shampoo, glow drops, saffron face oil, multani mitti glow face pack, chandan face pack, chemical free skincare, cruelty free skincare, Root Truly Natural, trulyroot",
       },
       { name: "author", content: "Root — Truly Natural" },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "theme-color", content: "#0B0B0B" },
       { property: "og:site_name", content: "Root — Truly Natural" },
       { property: "og:locale", content: "en_IN" },
-      { property: "og:title", content: "Root — Truly Natural · Pure. Gentle. Honest." },
+      {
+        property: "og:title",
+        content: "Root — Truly Natural | Herbal Skincare & Ayurvedic Hair Care",
+      },
       {
         property: "og:description",
         content:
-          "Pure, gentle, honest botanical skincare and herbal hair care crafted in small batches in India.",
+          "100% pure, plant-based herbal skincare and Ayurvedic hair care handmade in small batches in India.",
       },
       { property: "og:image", content: "https://trulyroot.com/assets/root-collection.jpg" },
       { property: "og:type", content: "website" },

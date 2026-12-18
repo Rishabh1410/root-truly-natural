@@ -3,31 +3,18 @@ import { Reveal } from "@/components/site/Reveal";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { FAQPageSchema } from "@/components/site/StructuredData";
 import { useContactSettings } from "@/hooks/useContactSettings";
+import { buildRouteSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/faq")({
-  head: () => ({
-    meta: [
-      { title: "FAQ — Root · Truly Natural" },
-      {
-        name: "description",
-        content:
-          "Answers to common questions about ingredients, shipping, returns, and product care.",
-      },
-      { property: "og:title", content: "Root FAQ — Truly Natural" },
-      {
-        property: "og:description",
-        content: "Answers to common questions about ingredients, shipping, returns, and care.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Root FAQ — Truly Natural" },
-      {
-        name: "twitter:description",
-        content: "Answers to common questions about ingredients, shipping, returns, and care.",
-      },
-    ],
-    links: [{ rel: "canonical", href: "https://trulyroot.com/faq" }],
-  }),
+  head: () =>
+    buildRouteSeo({
+      title: "Herbal Skincare FAQ | Root — Truly Natural",
+      description:
+        "Frequently asked questions about Root Ayurvedic herbal skincare, 100% pure plant-based ingredients, shipping across India, returns, and shelf life.",
+      path: "/faq",
+      keywords:
+        "herbal skincare FAQ, ayurvedic skincare questions, sensitive skin herbal care, Root Truly Natural FAQ",
+    }),
   component: FAQ,
 });
 

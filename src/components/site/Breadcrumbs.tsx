@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { getSiteUrl } from "@/lib/siteConfig";
+import { getCanonicalBaseUrl } from "@/lib/seo";
 
 export interface BreadcrumbItem {
   label: string;
@@ -13,7 +13,7 @@ interface BreadcrumbsProps {
 }
 
 export function Breadcrumbs({ items = [], className = "", dark = false }: BreadcrumbsProps) {
-  const baseUrl = getSiteUrl();
+  const baseUrl = getCanonicalBaseUrl();
   const safeItems = Array.isArray(items) ? items : [];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -22,7 +22,7 @@ export function Breadcrumbs({ items = [], className = "", dark = false }: Breadc
       "@type": "ListItem",
       position: index + 1,
       name: item?.label || "",
-      ...(item?.to ? { item: baseUrl ? `${baseUrl}${item.to}` : item.to } : {}),
+      ...(item?.to ? { item: `${baseUrl}${item.to}` } : {}),
     })),
   };
 

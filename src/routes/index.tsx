@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ASSETS } from "@/data/products";
-import { OrganizationSchema, WebSiteSchema } from "@/components/site/StructuredData";
+import { OrganizationSchema, ProductListSchema, WebSiteSchema } from "@/components/site/StructuredData";
+import { buildRouteSeo } from "@/lib/seo";
 import { useSectionVisibility } from "@/hooks/useSectionVisibility";
 import {
   Hero,
@@ -19,32 +20,16 @@ import {
 } from "@/components/home";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Root — Truly Natural · Pure. Gentle. Honest. Handcrafted Skincare" },
-      {
-        name: "description",
-        content:
-          "Pure, gentle, honest natural skincare and hair care made in small batches in India. Shop Glow Drops, Herbal Shampoo, Herbal Hair Oil, and Glow Face Pack.",
-      },
-      { property: "og:title", content: "Root — Truly Natural · Handcrafted Skincare" },
-      {
-        property: "og:description",
-        content: "Pure. Gentle. Honest. Organic botanical skincare made in small batches in India.",
-      },
-      { property: "og:url", content: "https://trulyroot.com/" },
-      { property: "og:image", content: ASSETS.collection },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Root — Truly Natural · Handcrafted Skincare" },
-      {
-        name: "twitter:description",
-        content: "Pure. Gentle. Honest. Handcrafted natural skincare made in small batches.",
-      },
-      { name: "twitter:image", content: ASSETS.collection },
-    ],
-    links: [{ rel: "canonical", href: "https://trulyroot.com/" }],
-  }),
+  head: () =>
+    buildRouteSeo({
+      title: "Root — Truly Natural | Herbal Skincare & Ayurvedic Hair Care India",
+      description:
+        "Self-care that actually cares about you. 100% pure, plant-based herbal skincare and Ayurvedic hair care handmade in small batches in India — Glow Drops, Glow Face Pack, Herbal Hair Oil & Herbal Shampoo.",
+      path: "/",
+      keywords:
+        "herbal skincare, herbal skincare India, ayurvedic skincare, natural skincare India, plant-based skincare, small batch herbal skincare, herbal hair oil, herbal shampoo, glow drops, glow face pack, Root Truly Natural",
+      image: ASSETS.collection,
+    }),
   component: Home,
 });
 
@@ -55,6 +40,7 @@ function Home() {
     <>
       <OrganizationSchema />
       <WebSiteSchema />
+      <ProductListSchema />
       {visibility.hero && <Hero />}
       {visibility.marquee && <Marquee />}
       {visibility.story && <Story />}

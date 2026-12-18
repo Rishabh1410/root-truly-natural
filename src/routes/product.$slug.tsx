@@ -10,6 +10,7 @@ import { shopService } from "@/services/shopService";
 import { Product, ProductVariant } from "@/types";
 import { ProductSchema } from "@/components/site/StructuredData";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { buildRouteSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: async ({ params }) => {
@@ -17,24 +18,26 @@ export const Route = createFileRoute("/product/$slug")({
     if (!product) throw notFound();
     return product;
   },
-  head: ({ loaderData }) =>
-    loaderData
-      ? {
-          meta: [
-            { title: `${loaderData.name} — Root · Truly Natural` },
-            { name: "description", content: loaderData.short },
-            { property: "og:title", content: `${loaderData.name} — Root · Truly Natural` },
-            { property: "og:description", content: loaderData.short },
-            { property: "og:image", content: loaderData.image },
-            { property: "og:type", content: "product" },
-            { name: "twitter:card", content: "summary_large_image" },
-            { name: "twitter:title", content: `${loaderData.name} — Root · Truly Natural` },
-            { name: "twitter:description", content: loaderData.short },
-            { name: "twitter:image", content: loaderData.image },
-          ],
-          links: [{ rel: "canonical", href: `https://trulyroot.com/product/${loaderData.slug}` }],
-        }
-      : { meta: [] },
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [] };
+    const categoryLabel = loaderData.category === "hair" ? "Herbal Hair Care" : "Herbal Skincare";
+    const seo = buildRouteSeo({
+      title: `${loaderData.name} — ${categoryLabel} | Root · Truly Natural`,
+      description: `${loaderData.short} Handmade in India with 100% pure plant-based ingredients.`,
+      path: `/product/${loaderData.slug}`,
+      keywords: [
+        loaderData.name,
+        categoryLabel,
+        "herbal skincare India",
+        "ayurvedic skincare",
+        "Root Truly Natural",
+        ...(loaderData.ingredients || []).slice(0, 6),
+      ].join(", "),
+      image: loaderData.image,
+      type: "product",
+    });
+    return seo;
+  },
   notFoundComponent: () => (
     <div className="pt-40 text-center px-6">
       <h1 className="font-display text-5xl text-bone">Product not found</h1>

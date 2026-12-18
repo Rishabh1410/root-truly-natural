@@ -3,34 +3,21 @@ import { ASSETS } from "@/data/products";
 import { Reveal } from "@/components/site/Reveal";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { useHomepageMedia } from "@/hooks/useCmsData";
+import { ArticleSchema } from "@/components/site/StructuredData";
+import { buildRouteSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — Root · Truly Natural" },
-      {
-        name: "description",
-        content:
-          "Root is an Ayurvedic botanical skincare craft in India. 100% pure, plant-based, and handmade in small batches.",
-      },
-      { property: "og:title", content: "About Root — Truly Natural" },
-      {
-        property: "og:description",
-        content:
-          "Inspired by Ayurveda and made with care. 100% pure plant-based skincare made by hand in small batches.",
-      },
-      { property: "og:image", content: ASSETS.collection },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "About Root — Truly Natural" },
-      {
-        name: "twitter:description",
-        content:
-          "Inspired by Ayurveda and made with care. 100% pure plant-based skincare made by hand in small batches.",
-      },
-    ],
-    links: [{ rel: "canonical", href: "https://trulyroot.com/about" }],
-  }),
+  head: () =>
+    buildRouteSeo({
+      title: "About Root | Ayurvedic Herbal Skincare Craft India — Root · Truly Natural",
+      description:
+        "Inspired by Ayurveda and made with care in Pratapgarh, India. 100% pure, plant-based, cruelty-free herbal skincare handcrafted in small batches using traditional Tail Paka and Sneha Paka methods.",
+      path: "/about",
+      type: "article",
+      keywords:
+        "about Root Truly Natural, ayurvedic herbal skincare India, Tail Paka Sneha Paka skincare, small batch herbal skincare, handmade natural skincare Pratapgarh",
+      image: ASSETS.collection,
+    }),
   component: About,
 });
 
@@ -39,6 +26,10 @@ function About() {
 
   return (
     <div className="pt-8 sm:pt-12">
+      <ArticleSchema
+        headline="Inspired by Ayurveda and made with care — Root Herbal Skincare Story"
+        description="Root began with ancestral Ayurvedic recipes passed down through generations — 100% pure, plant-based herbal skincare handmade in small batches without harsh chemicals."
+      />
       <section className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-6 sm:mb-8">
         <Breadcrumbs items={[{ label: "About" }]} dark />
       </section>

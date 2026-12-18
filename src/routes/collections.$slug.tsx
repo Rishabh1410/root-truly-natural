@@ -4,21 +4,22 @@ import { shopService } from "@/services/shopService";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
 import { Product } from "@/types";
+import { buildRouteSeo } from "@/lib/seo";
 
 const meta: Record<string, { title: string; desc: string; slugs: string[] }> = {
   "glow-ritual": {
     title: "The Glow Edit",
-    desc: "A three-step return to radiance — pack, drops, repeat.",
+    desc: "Herbal glow skincare essentials — pack, drops, and gentle botanical care made with 100% pure ingredients.",
     slugs: ["glow-face-pack", "glow-drops", "herbal-shampoo"],
   },
   "everyday-care": {
     title: "Everyday Care",
-    desc: "The quiet basics, used often.",
+    desc: "Pure herbal essentials made for daily skin and scalp nourishment.",
     slugs: ["herbal-shampoo", "glow-drops"],
   },
   "monsoon-edit": {
     title: "Monsoon Edit",
-    desc: "Cooling botanicals for warmer months.",
+    desc: "Cooling Ayurvedic botanicals formulated for humid and warmer months.",
     slugs: ["glow-face-pack", "glow-drops", "herbal-shampoo"],
   },
 };
@@ -29,20 +30,15 @@ export const Route = createFileRoute("/collections/$slug")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData, params }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.title} — Root · Truly Natural` },
-          { name: "description", content: loaderData.desc },
-          { property: "og:title", content: `${loaderData.title} — Root · Truly Natural` },
-          { property: "og:description", content: loaderData.desc },
-          { property: "og:url", content: `https://trulyroot.com/collections/${params.slug}` },
-        ]
-      : [],
-    links: params?.slug
-      ? [{ rel: "canonical", href: `https://trulyroot.com/collections/${params.slug}` }]
-      : [],
-  }),
+  head: ({ loaderData, params }) =>
+    loaderData
+      ? buildRouteSeo({
+          title: `${loaderData.title} — Herbal Skincare Collection | Root · Truly Natural`,
+          description: loaderData.desc,
+          path: `/collections/${params.slug}`,
+          keywords: `${loaderData.title}, herbal skincare collection India, ayurvedic skincare, Root Truly Natural`,
+        })
+      : { meta: [], links: [] },
   notFoundComponent: () => (
     <div className="pt-40 text-center px-6">
       <h1 className="font-display text-5xl text-bone">Collection not found</h1>

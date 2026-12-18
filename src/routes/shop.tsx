@@ -5,32 +5,19 @@ import { useState, useEffect, useMemo } from "react";
 import { shopService } from "@/services/shopService";
 import { Product } from "@/types";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { ProductListSchema } from "@/components/site/StructuredData";
+import { buildRouteSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/shop")({
-  head: () => ({
-    meta: [
-      { title: "Shop Natural Skincare & Hair Care — Root · Truly Natural" },
-      {
-        name: "description",
-        content:
-          "Shop the complete Root — Truly Natural collection: Glow Drops, Herbal Shampoo, Herbal Hair Oil, and Glow Face Pack. Pure, gentle, honest skincare crafted in small batches.",
-      },
-      { property: "og:title", content: "Shop the Root Collection — Truly Natural" },
-      {
-        property: "og:description",
-        content: "Pure, gentle, honest organic botanical skincare made by hand in small batches.",
-      },
-      { property: "og:url", content: "https://trulyroot.com/shop" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Shop the Root Collection — Truly Natural" },
-      {
-        name: "twitter:description",
-        content: "Pure, gentle, honest skincare made by hand in small batches.",
-      },
-    ],
-    links: [{ rel: "canonical", href: "https://trulyroot.com/shop" }],
-  }),
+  head: () =>
+    buildRouteSeo({
+      title: "Shop Herbal Skincare & Ayurvedic Hair Care | Root — Truly Natural",
+      description:
+        "Shop 100% pure herbal skincare and Ayurvedic hair care handmade in small batches in India: Glow Drops, Glow Face Pack, Herbal Hair Oil, and Herbal Shampoo.",
+      path: "/shop",
+      keywords:
+        "shop herbal skincare India, buy ayurvedic skincare online, herbal hair oil, herbal shampoo, glow drops serum, multani mitti glow face pack, Root Truly Natural",
+    }),
   component: Shop,
 });
 
@@ -176,6 +163,7 @@ function Shop() {
 
   return (
     <div className="pt-8 sm:pt-12 pb-20 sm:pb-32">
+      <ProductListSchema />
       <header className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12 mb-10 sm:mb-12">
         <Breadcrumbs items={[{ label: "Shop" }]} dark className="mb-6 sm:mb-8" />
         <Reveal>
