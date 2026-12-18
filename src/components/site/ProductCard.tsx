@@ -12,7 +12,7 @@ export function ProductCard({ product, large = false }: { product: Product; larg
   const badgeText = product.saleBadge?.trim() || (isOnSale ? `${discountPct}% OFF` : "");
 
   return (
-    <div>
+    <div className="group">
       <Link
         to="/product/$slug"
         params={{ slug: product.slug }}
@@ -32,7 +32,7 @@ export function ProductCard({ product, large = false }: { product: Product; larg
               target.src = fallback;
             }
           }}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
         />
         {badgeText && (
           <span className="absolute top-4 left-4 bg-emerald text-bone text-[9px] tracking-[0.22em] uppercase px-2.5 py-1 font-medium">
@@ -61,7 +61,9 @@ export function ProductCard({ product, large = false }: { product: Product; larg
       </Link>
       <div className="pt-5 flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-display text-xl text-bone">{product.name}</h3>
+          <h3 className="font-display text-xl text-bone group-hover:text-emerald transition-colors duration-300">
+            {product.name}
+          </h3>
           <p className="text-bone/55 text-sm mt-1">{product.tagline}</p>
         </div>
         <div className="text-right whitespace-nowrap mt-1">

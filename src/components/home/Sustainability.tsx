@@ -32,12 +32,19 @@ export function Sustainability() {
           <Reveal delay={200}>
             <ul className="divide-y divide-hairline">
               {copy.sustainabilityItems.map((item, idx) => (
-                <li key={`${item.title}-${idx}`} className="py-6 flex items-start justify-between gap-8">
+                <li
+                  key={`${item.title}-${idx}`}
+                  className="py-6 flex items-start justify-between gap-8 group"
+                >
                   <div>
-                    <p className="font-display text-2xl text-bone">{item.title}</p>
+                    <p className="font-display text-2xl text-bone group-hover:text-emerald transition-colors duration-300">
+                      {item.title}
+                    </p>
                     <p className="text-bone/55 mt-1 text-sm">{item.description}</p>
                   </div>
-                  <span className="text-emerald font-display text-3xl">✦</span>
+                  <span className="text-emerald font-display text-3xl transition-transform duration-500 ease-out group-hover:rotate-45">
+                    ✦
+                  </span>
                 </li>
               ))}
             </ul>

@@ -139,6 +139,7 @@ export interface Coupon {
 
 export interface Testimonial {
   id: string;
+  imageUrl?: string;
   quote: string;
   name: string;
   city: string;

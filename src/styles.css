@@ -157,14 +157,62 @@
 
 @utility reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translate3d(0, 18px, 0);
+  will-change: opacity, transform;
   transition:
-    opacity 1.1s cubic-bezier(0.2, 0.65, 0.2, 1),
-    transform 1.1s cubic-bezier(0.2, 0.65, 0.2, 1);
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   &.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@utility animate-hero-enter {
+  animation: hero-enter 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+@keyframes hero-media-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.035) translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@utility animate-hero-media {
+  animation: hero-media-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+@keyframes hero-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.028);
+  }
+}
+
+@utility animate-hero-breathe {
+  animation: hero-breathe 16s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes scroll-cue {
@@ -183,15 +231,30 @@
 
 @keyframes marquee {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @utility marquee {
-  animation: marquee 40s linear infinite;
+  animation: marquee 18s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-enter,
+  .animate-hero-media,
+  .animate-hero-breathe,
+  .marquee {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 @keyframes cart-pop {

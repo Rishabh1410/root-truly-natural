@@ -35,10 +35,13 @@ export function IngredientPhilosophy() {
         <div className="overflow-x-auto no-scrollbar -mx-4 sm:-mx-6 lg:-mx-12 px-4 sm:px-6 lg:px-12">
           <div className="flex gap-4 sm:gap-6 min-w-min pb-2">
             {ingredients.map((ing, i) => (
-              <Reveal key={ing.name} delay={i * 60}>
-                <article className="w-[260px] sm:w-[280px] md:w-[320px] shrink-0 bg-ink text-bone p-6 sm:p-8 aspect-[3/4] flex flex-col justify-between">
+              <Reveal key={ing.name} delay={i * 45}>
+                <article className="w-[260px] sm:w-[280px] md:w-[320px] shrink-0 bg-ink text-bone p-6 sm:p-8 aspect-[3/4] flex flex-col justify-between border border-transparent hover:border-emerald/35 hover:-translate-y-1 transition-all duration-500 ease-out group">
                   <div>
-                    <span className="eyebrow text-emerald">{String(i + 1).padStart(2, "0")}</span>
+                    <div className="flex items-center justify-between">
+                      <span className="eyebrow text-emerald">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="h-px w-6 bg-bone/20 group-hover:w-12 group-hover:bg-emerald transition-all duration-500" />
+                    </div>
                     <h3 className="font-display text-3xl mt-6 leading-tight">{ing.name}</h3>
                     <p className="text-bone/55 text-xs tracking-[0.18em] uppercase mt-2">
                       {ing.purpose}

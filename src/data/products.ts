@@ -44,7 +44,7 @@ export const products: Product[] = [
       "Suitable for every skin type",
     ],
     ingredients: [
-      "Sweet almond oil",
+      "Almond oil",
       "Black seed oil",
       "Rose otto",
       "Sesame oil",
@@ -154,7 +154,7 @@ export const ingredients = [
     benefit: "Helps reduce moisture loss and soften dry skin.",
   },
   {
-    name: "Sweet Almond Oil",
+    name: "Almond Oil",
     purpose: "Nourishment and softness",
     use: "Traditionally used as a massage oil and in post-bath body care.",
     benefit: "Softens skin and helps maintain moisture.",
@@ -220,7 +220,7 @@ export const ingredients = [
     benefit: "Contains antioxidant plant compounds that help condition the hair and scalp.",
   },
   {
-    name: "Vegetable Glycerin",
+    name: "Glycerin",
     purpose: "Deep hydration and moisture retention",
     use: "Used in hair care formulations as a natural humectant to attract and retain moisture.",
     benefit: "Helps keep hair hydrated, soft and manageable while reducing dryness.",

@@ -19,12 +19,16 @@ export function WhyRoot() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 border-t border-hairline">
           {pillars.map((p, i) => (
             <Reveal key={`${p.number}-${i}`} delay={i * 70}>
-              <div className="border-b border-hairline md:border-r p-6 sm:p-10 lg:p-12 h-full group hover:bg-charcoal/40 transition-colors duration-700">
+              <div className="border-b border-hairline md:border-r p-6 sm:p-10 lg:p-12 h-full group hover:bg-charcoal/50 transition-all duration-500 ease-out">
                 <div className="flex items-baseline justify-between mb-8">
-                  <span className="font-display text-2xl text-emerald">{p.number}</span>
-                  <span className="h-px w-8 bg-bone/20 group-hover:w-16 group-hover:bg-emerald transition-all duration-700" />
+                  <span className="font-display text-2xl text-emerald transition-transform duration-500 group-hover:translate-x-0.5">
+                    {p.number}
+                  </span>
+                  <span className="h-px w-8 bg-bone/20 group-hover:w-16 group-hover:bg-emerald transition-all duration-500 ease-out" />
                 </div>
-                <h3 className="font-display text-3xl text-bone mb-3">{p.title}</h3>
+                <h3 className="font-display text-3xl text-bone mb-3 transition-colors duration-300 group-hover:text-emerald">
+                  {p.title}
+                </h3>
                 <p className="text-bone/60 text-sm leading-[1.8]">{p.description}</p>
               </div>
             </Reveal>

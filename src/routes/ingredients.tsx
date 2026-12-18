@@ -10,10 +10,10 @@ export const Route = createFileRoute("/ingredients")({
     buildRouteSeo({
       title: "15 Herbal Skincare Ingredients | Ayurvedic Botanicals — Root · Truly Natural",
       description:
-        "Discover the 15 Ayurvedic botanical ingredients used for ages in Root herbal skincare and hair care: Coconut Oil, Sweet Almond Oil, Sesame Oil, Black Seed Oil, Multani Mitti, Chandan, Mulethi, Neem, Rosemary, Methi, Alsi, Curry Leaves, Vegetable Glycerin, Tea Tree Oil & Kalonji.",
+        "Discover the 15 Ayurvedic botanical ingredients used for ages in Root herbal skincare and hair care: Coconut Oil, Almond Oil, Sesame Oil, Black Seed Oil, Multani Mitti, Chandan, Mulethi, Neem, Rosemary, Methi, Alsi, Curry Leaves, Glycerin, Tea Tree Oil & Kalonji.",
       path: "/ingredients",
       keywords:
-        "herbal skincare ingredients, ayurvedic skincare botanicals, multani mitti, chandan sandalwood, mulethi, neem, rosemary hair oil, methi fenugreek, kalonji black seed oil, sweet almond oil",
+        "herbal skincare ingredients, ayurvedic skincare botanicals, multani mitti, chandan sandalwood, mulethi, neem, rosemary hair oil, methi fenugreek, kalonji black seed oil, almond oil, glycerin",
     }),
   component: Ingredients,
 });

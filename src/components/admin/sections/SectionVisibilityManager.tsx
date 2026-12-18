@@ -89,7 +89,7 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
     tagline: "Gentle on skin. Effective on cause.",
     placement: "Mid Page",
     description:
-      "Horizontal scroll card gallery showcasing raw botanical sources: Kashmiri Saffron, Multani Mitti, Sweet Almond Oil, and Hibiscus.",
+      "Horizontal scroll card gallery showcasing raw botanical sources: Coconut Oil, Almond Oil, Multani Mitti, and Kalonji.",
     mediaType: "Interactive Card Deck",
     icon: Leaf,
   },

@@ -63,15 +63,20 @@ export function Instagram() {
                 href={tile.linkUrl || instaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="block w-full h-full"
+                className="group relative block w-full h-full overflow-hidden"
               >
                 <img
                   src={tile.imageUrl || ASSETS.collection}
                   alt={tile.caption || ""}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-1000"
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                 />
+                {tile.caption && (
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3">
+                    <p className="text-[11px] text-bone leading-snug line-clamp-2">{tile.caption}</p>
+                  </div>
+                )}
               </a>
             </Reveal>
           ))}

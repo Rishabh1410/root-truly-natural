@@ -57,6 +57,7 @@ export function HomepageManager() {
   // Form editing triggers - Testimonials
   const [editingTestimonial, setEditingTestimonial] = useState<Testimonial | null>(null);
   const [showTestimonialModal, setShowTestimonialModal] = useState(false);
+  const [tImageUrl, setTImageUrl] = useState("");
   const [tQuote, setTQuote] = useState("");
   const [tName, setTName] = useState("");
   const [tCity, setTCity] = useState("");
@@ -466,7 +467,7 @@ export function HomepageManager() {
             "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&q=80&w=600",
           likesCount: 512,
           caption:
-            "Slow-grinding pure white clay with sweet almond oils. Our weekly face pack formulation, preparing fresh batches today.",
+            "Slow-grinding pure white clay with almond oils. Our weekly face pack formulation, preparing fresh batches today.",
           linkUrl: "https://instagram.com",
         },
         {
@@ -529,6 +530,7 @@ export function HomepageManager() {
   // --- TESTIMONIAL HANDLERS ---
   const handleOpenCreateTestimonial = () => {
     setEditingTestimonial(null);
+    setTImageUrl("");
     setTQuote("");
     setTName("");
     setTCity("");
@@ -538,32 +540,70 @@ export function HomepageManager() {
 
   const handleOpenEditTestimonial = (t: Testimonial) => {
     setEditingTestimonial(t);
-    setTQuote(t.quote);
-    setTName(t.name);
-    setTCity(t.city);
+    setTImageUrl(t.imageUrl || "");
+    setTQuote(t.quote || "");
+    setTName(t.name || "");
+    setTCity(t.city || "");
     setTIsPublished(t.isPublished);
     setShowTestimonialModal(true);
   };
 
   const handleSaveTestimonial = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tQuote || !tName) {
-      showToast.error("Validation Error", "Quote and Name are required.");
+    const hasScreenshot = Boolean(tImageUrl.trim());
+    if (!hasScreenshot && (!tQuote.trim() || !tName.trim())) {
+      showToast.error(
+        "Validation Error",
+        "Upload a review screenshot or enter both a quote and customer name.",
+      );
       return;
     }
     const tData: Testimonial = {
       id: editingTestimonial?.id || `t-${Date.now()}`,
+      imageUrl: tImageUrl.trim() || undefined,
       quote: tQuote.trim(),
       name: tName.trim(),
-      city: tCity.trim() || "India",
+      city: tCity.trim(),
       isPublished: tIsPublished,
       rating: 5,
       createdAt: editingTestimonial?.createdAt || new Date().toISOString(),
     };
     adminService.saveTestimonial(tData);
-    showToast.success("Testimonial Saved", "Homepage customer review is aligned.");
+    showToast.success("Review Saved", "Homepage Real Words entry is updated and synced.");
     setShowTestimonialModal(false);
     loadAll();
+  };
+
+  const handleBulkReviewScreenshots = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    let added = 0;
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith("image/")) continue;
+      let url = await uploadMediaToStorage(file, "cms");
+      if (!url) {
+        url = await compressAndReadFile(file, 1600, 1600, 0.88);
+      }
+      if (url) {
+        adminService.saveTestimonial({
+          id: `t-img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          imageUrl: url,
+          quote: "",
+          name: "",
+          city: "",
+          isPublished: true,
+          rating: 5,
+          createdAt: new Date().toISOString(),
+        });
+        added += 1;
+      }
+    }
+    if (added > 0) {
+      showToast.success(
+        "Review Screenshots Added",
+        `${added} review screenshot${added === 1 ? "" : "s"} published to Real Words.`,
+      );
+      loadAll();
+    }
   };
 
   const handleDeleteTestimonial = (id: string) => {
@@ -1268,14 +1308,34 @@ export function HomepageManager() {
           {/* --- TAB 5: TESTIMONIALS --- */}
           {activeTab === "testimonials" && (
             <div className="space-y-4 animate-fade-in">
-              <div className="flex justify-between items-center">
-                <h4 className="font-display text-base text-bone">Homepage Customer Reviews</h4>
-                <button
-                  onClick={handleOpenCreateTestimonial}
-                  className="flex items-center gap-2 px-3 py-1.5 border border-hairline hover:border-emerald text-bone text-[9px] tracking-widest uppercase transition-colors"
-                >
-                  <Plus className="w-3 h-3" /> Append Review
-                </button>
+              <div className="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                  <h4 className="font-display text-base text-bone">Real Words — Review Screenshots & Notes</h4>
+                  <p className="text-[10px] text-bone/45">
+                    Upload customer review screenshots directly; published entries auto-scroll on the homepage.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex items-center gap-2 px-3 py-1.5 bg-emerald hover:bg-forest text-bone text-[9px] tracking-widest uppercase font-semibold cursor-pointer transition-colors">
+                    <Upload className="w-3 h-3" /> Upload Screenshots
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        handleBulkReviewScreenshots(e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <button
+                    onClick={handleOpenCreateTestimonial}
+                    className="flex items-center gap-2 px-3 py-1.5 border border-hairline hover:border-emerald text-bone text-[9px] tracking-widest uppercase transition-colors"
+                  >
+                    <Plus className="w-3 h-3" /> Add Review
+                  </button>
+                </div>
               </div>
 
               <div className="border border-hairline bg-charcoal/20">
@@ -1283,8 +1343,9 @@ export function HomepageManager() {
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-hairline text-bone/45 text-[9px] tracking-wider uppercase bg-charcoal/45 font-mono">
+                        <th className="p-4">Screenshot</th>
                         <th className="p-4">Customer</th>
-                        <th className="p-4 font-sans">Accolade / Quote</th>
+                        <th className="p-4 font-sans">Caption / Quote</th>
                         <th className="p-4 font-sans">Location</th>
                         <th className="p-4 font-sans">Status</th>
                         <th className="p-4 text-center font-sans">Controls</th>
@@ -1293,9 +1354,22 @@ export function HomepageManager() {
                     <tbody className="divide-y divide-hairline text-bone">
                       {testimonials.map((t) => (
                         <tr key={t.id} className="hover:bg-bone/[0.01]">
-                          <td className="p-4 font-semibold">{t.name}</td>
-                          <td className="p-4 text-bone/75 italic max-w-sm">“{t.quote}”</td>
-                          <td className="p-4 font-mono text-bone/65">{t.city}</td>
+                          <td className="p-4">
+                            {t.imageUrl ? (
+                              <img
+                                src={t.imageUrl}
+                                alt={t.name || "Customer review screenshot"}
+                                className="w-12 h-14 object-cover border border-hairline bg-charcoal"
+                              />
+                            ) : (
+                              <span className="text-[9px] font-mono uppercase text-bone/35">Text</span>
+                            )}
+                          </td>
+                          <td className="p-4 font-semibold">{t.name || "—"}</td>
+                          <td className="p-4 text-bone/75 italic max-w-sm">
+                            {t.quote ? `“${t.quote}”` : <span className="not-italic text-bone/40">Screenshot only</span>}
+                          </td>
+                          <td className="p-4 font-mono text-bone/65">{t.city || "—"}</td>
                           <td className="p-4">
                             <button
                               onClick={() => handleToggleTestimonialPublish(t)}
@@ -1445,18 +1519,51 @@ export function HomepageManager() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <form
             onSubmit={handleSaveTestimonial}
-            className="border border-hairline bg-charcoal w-full max-w-lg p-6 space-y-6"
+            className="border border-hairline bg-charcoal w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-6"
           >
             <h3 className="font-display text-base text-bone pb-2 border-b border-hairline font-medium">
-              {editingTestimonial ? "Edit Testimonial Details" : "Create Testimonial Accolade"}
+              {editingTestimonial ? "Edit Review / Screenshot" : "Add Review Screenshot or Quote"}
             </h3>
 
             <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="block">
+                  <span className="eyebrow text-bone/55 block mb-1">
+                    Review Screenshot Image URL (Optional if entering quote)
+                  </span>
+                  <input
+                    type="text"
+                    value={tImageUrl}
+                    onChange={(e) => setTImageUrl(e.target.value)}
+                    placeholder="Upload screenshot below or paste image URL..."
+                    className="w-full bg-transparent border-b border-hairline focus:border-emerald outline-none py-1.5 text-bone font-mono text-xs"
+                  />
+                </label>
+                <FileDropZone onUpload={setTImageUrl} label="Upload Review Screenshot" />
+                {tImageUrl && (
+                  <div className="flex items-center gap-3 pt-1">
+                    <img
+                      src={tImageUrl}
+                      alt="Review screenshot preview"
+                      className="h-24 w-auto max-w-[160px] object-contain border border-hairline bg-ink"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setTImageUrl("")}
+                      className="text-[9px] uppercase tracking-widest text-bone/55 hover:text-red-400"
+                    >
+                      Remove Image
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <label className="block">
-                <span className="eyebrow text-bone/55 block mb-1">Customer Full Name</span>
+                <span className="eyebrow text-bone/55 block mb-1">
+                  Customer Full Name {tImageUrl ? "(Optional)" : "*"}
+                </span>
                 <input
                   type="text"
-                  required
                   value={tName}
                   onChange={(e) => setTName(e.target.value)}
                   placeholder="E.G. Ananya Sharma"
@@ -1465,10 +1572,9 @@ export function HomepageManager() {
               </label>
 
               <label className="block">
-                <span className="eyebrow text-bone/55 block mb-1">Customer City Location</span>
+                <span className="eyebrow text-bone/55 block mb-1">Customer City (Optional)</span>
                 <input
                   type="text"
-                  required
                   value={tCity}
                   onChange={(e) => setTCity(e.target.value)}
                   placeholder="Mumbai"
@@ -1477,13 +1583,14 @@ export function HomepageManager() {
               </label>
 
               <label className="block">
-                <span className="eyebrow text-bone/55 block mb-1">Review Quote Body</span>
+                <span className="eyebrow text-bone/55 block mb-1">
+                  Review Quote / Caption {tImageUrl ? "(Optional)" : "*"}
+                </span>
                 <textarea
-                  required
                   value={tQuote}
                   onChange={(e) => setTQuote(e.target.value)}
-                  placeholder="It feels less like skincare and more like a quiet pause..."
-                  rows={4}
+                  placeholder="Optional caption or quote..."
+                  rows={3}
                   className="w-full bg-charcoal/40 border border-hairline focus:border-emerald outline-none p-2.5 text-bone text-xs"
                 />
               </label>

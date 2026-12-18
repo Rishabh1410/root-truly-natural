@@ -858,7 +858,7 @@ export function InventoryManager({ onBack }: InventoryManagerProps) {
                 <textarea
                   value={ingredientsText}
                   onChange={(e) => setIngredientsText(e.target.value)}
-                  placeholder="Coconut Oil&#10;Sweet Almond Oil&#10;Sandalwood"
+                  placeholder="Coconut Oil&#10;Almond Oil&#10;Sandalwood"
                   rows={4}
                   className="w-full bg-transparent border border-hairline focus:border-emerald outline-none p-3 text-bone text-sm transition-colors"
                 />
