@@ -513,5 +513,32 @@ describe("Truly Natural Shop & Order Pipeline — Integration Tests", () => {
       expect(bill.html).not.toContain("GST");
       expect(bill.text).toContain("Complimentary");
     });
+
+    it("should clear all cached orders cleanly via deleteAllOrders", async () => {
+      await orderRepository.createOrder(
+        {
+          userId: undefined,
+          email: "fresh@gmail.com",
+          fullName: "Fresh Start",
+          address: "10 MG Road",
+          city: "Lucknow",
+          state: "Uttar Pradesh",
+          postalCode: "226001",
+          phone: "9876543210",
+          subtotal: 1450,
+          discountAmount: 0,
+          shippingCost: 0,
+          totalAmount: 1450,
+          paymentMethod: "cod",
+          paymentStatus: "pending",
+        },
+        [{ productSlug: "glow-drops", qty: 1, price: 1450 }],
+      );
+
+      expect((await orderRepository.getAllOrders()).length).toBeGreaterThan(0);
+      await orderRepository.deleteAllOrders();
+      expect(await orderRepository.getAllOrders()).toEqual([]);
+      expect(localStorage.getItem("root-orders")).toBeNull();
+    });
   });
 });

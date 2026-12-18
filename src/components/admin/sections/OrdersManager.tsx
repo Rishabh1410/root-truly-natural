@@ -19,6 +19,7 @@ import {
   Loader2,
   MessageCircle,
   Mail,
+  Trash2,
 } from "lucide-react";
 import { buildCustomerWhatsappUrl } from "@/lib/whatsapp";
 
@@ -38,6 +39,7 @@ export function OrdersManager() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -75,6 +77,27 @@ export function OrdersManager() {
     await loadOrders();
     setRefreshing(false);
     showToast.success("Orders Refreshed", "Synced latest customer orders.");
+  };
+
+  const handleDeleteAllOrders = async () => {
+    if (orders.length === 0 || deletingAll) return;
+    const confirmed = window.confirm(
+      `Permanently delete all ${orders.length} order${orders.length === 1 ? "" : "s"} (and their items/payment records) to start fresh? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setDeletingAll(true);
+    try {
+      await orderRepository.deleteAllOrders();
+      setOrders([]);
+      setSelectedOrder(null);
+      showToast.success("All Orders Deleted", "Order history wiped cleanly to start fresh.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not delete orders.";
+      showToast.error("Delete Failed", msg);
+    } finally {
+      setDeletingAll(false);
+    }
   };
 
   const summary = useMemo(() => {
@@ -230,15 +253,30 @@ export function OrdersManager() {
           <p className="eyebrow text-bone/45 mb-1">Fulfillment Queue</p>
           <h2 className="font-display text-2xl text-bone">Customer Orders</h2>
         </div>
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 border border-hairline hover:border-bone/40 text-[10px] tracking-widest uppercase text-bone/80 hover:text-bone transition-colors"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
-          Sync Orders
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDeleteAllOrders}
+            disabled={orders.length === 0 || deletingAll}
+            className="flex items-center gap-2 px-4 py-2 border border-red-500/35 hover:border-red-400 hover:bg-red-500/10 text-[10px] tracking-widest uppercase text-red-400 transition-colors disabled:opacity-35 disabled:pointer-events-none"
+          >
+            {deletingAll ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="w-3.5 h-3.5" />
+            )}
+            Delete All Orders
+          </button>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="flex items-center gap-2 px-4 py-2 border border-hairline hover:border-bone/40 text-[10px] tracking-widest uppercase text-bone/80 hover:text-bone transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            Sync Orders
+          </button>
+        </div>
       </div>
 
       {/* KPI Strip */}

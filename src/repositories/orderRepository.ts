@@ -311,17 +311,12 @@ export const orderRepository = {
         throw new DatabaseError("Failed to fetch all orders from database", error);
       }
 
-      if (dbOrders && dbOrders.length > 0) {
+      if (Array.isArray(dbOrders)) {
         const mappedDbOrders = (dbOrders as unknown as DbOrder[]).map((o) =>
           mapDbOrderToOrder(o, local.find((l) => l.id === o.id)),
         );
-        const dbIds = new Set(mappedDbOrders.map((o) => o.id));
-        const localOnly = local.filter((o) => !dbIds.has(o.id));
-        const combined = [...mappedDbOrders, ...localOnly].sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        );
-        saveLocalOrders(combined);
-        return combined;
+        saveLocalOrders(mappedDbOrders);
+        return mappedDbOrders;
       }
     } catch (error) {
       console.warn("[Order Repository] Admin DB fetch failed, using local orders:", error);
@@ -342,6 +337,10 @@ export const orderRepository = {
 
     const userLocal = local.filter((o) => o.userId === userId);
 
+    if (!isConfigured) {
+      return userLocal;
+    }
+
     try {
       const { data: dbOrders, error } = await supabase
         .from("orders")
@@ -358,17 +357,12 @@ export const orderRepository = {
         throw new DatabaseError("Failed to fetch user orders from database", error);
       }
 
-      if (dbOrders && dbOrders.length > 0) {
+      if (Array.isArray(dbOrders)) {
         const mappedDbOrders: Order[] = (dbOrders as unknown as DbOrder[]).map((o: DbOrder) =>
           mapDbOrderToOrder(o, local.find((l) => l.id === o.id)),
         );
-
-        const dbIds = new Set(mappedDbOrders.map((o) => o.id));
-        const localOnly = userLocal.filter((o) => !dbIds.has(o.id));
-        const finalOrders = [...mappedDbOrders, ...localOnly];
-
-        saveLocalOrders([...finalOrders, ...local.filter((o) => o.userId !== userId)]);
-        return finalOrders;
+        saveLocalOrders([...mappedDbOrders, ...local.filter((o) => o.userId !== userId)]);
+        return mappedDbOrders;
       }
     } catch (error) {
       console.warn("[Order Repository] Database offline or error. Returning local orders:", error);
@@ -595,6 +589,45 @@ export const orderRepository = {
     }
 
     return updatedOrder;
+  },
+
+  async deleteAllOrders(): Promise<void> {
+    if (isConfigured) {
+      const runDbDelete = () =>
+        (
+          supabase.from("orders").delete() as unknown as {
+            not: (
+              col: string,
+              op: string,
+              val: unknown,
+            ) => Promise<{ error: { message?: string } | null }>;
+          }
+        ).not("id", "is", null);
+
+      let { error } = await runDbDelete();
+      if (
+        error &&
+        /jwt|token|expired|unauthorized|permission|row-level security/i.test(error.message || "")
+      ) {
+        const authApi = supabase.auth as { refreshSession?: () => Promise<unknown> };
+        await authApi.refreshSession?.().catch(() => null);
+        const retry = await runDbDelete();
+        error = retry.error;
+      }
+      if (error) {
+        throw new DatabaseError("Failed to delete all orders from Supabase", error);
+      }
+    }
+
+    saveLocalOrders([]);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem("root-orders");
+      } catch {
+        // ignore storage error
+      }
+      window.dispatchEvent(new CustomEvent("root-orders-change"));
+    }
   },
 };
 
