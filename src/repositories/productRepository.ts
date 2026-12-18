@@ -2,6 +2,22 @@ import { supabase, isConfigured } from "@/lib/supabase";
 import { products as localProducts, Product, normalizeAssetUrl } from "@/data/products";
 import { DatabaseError } from "@/lib/exceptions";
 
+function normalizeDbProductCopy(value: string, fallbackValue: string): string {
+  if (!value) return fallbackValue;
+  if (
+    /\bcold[- ]pressed\b|\britual\b|\bkept quietly\b|\bquiet hydration\b/i.test(value) &&
+    fallbackValue
+  ) {
+    return fallbackValue;
+  }
+  return value
+    .replace(/\bcold[- ]pressed\b/gi, "pure")
+    .replace(/\bcold[- ]pressing\b/gi, "infusing")
+    .replace(/\bkept quietly\b/gi, "")
+    .replace(/\brituals\b/gi, "routines")
+    .replace(/\britual\b/gi, "routine");
+}
+
 function mapDbProductToProduct(row: Record<string, unknown>): Product {
   const slug = String(row.slug || "");
   const fallback = localProducts.find((p) => p.slug === slug);
@@ -17,7 +33,7 @@ function mapDbProductToProduct(row: Record<string, unknown>): Product {
   return {
     slug,
     name: String(row.name || fallback?.name || ""),
-    tagline: String(row.tagline || fallback?.tagline || ""),
+    tagline: normalizeDbProductCopy(String(row.tagline || ""), fallback?.tagline || ""),
     price: Number(row.price ?? fallback?.price ?? 0),
     compareAtPrice:
       row.compare_at_price !== null && row.compare_at_price !== undefined
@@ -34,7 +50,10 @@ function mapDbProductToProduct(row: Record<string, unknown>): Product {
     image,
     altImage: altImage || undefined,
     images,
-    short: String(row.short || row.description || fallback?.short || ""),
+    short: normalizeDbProductCopy(
+      String(row.short || row.description || ""),
+      fallback?.short || "",
+    ),
     benefits: Array.isArray(row.benefits) ? (row.benefits as string[]) : fallback?.benefits || [],
     ingredients: Array.isArray(row.ingredients)
       ? (row.ingredients as string[])

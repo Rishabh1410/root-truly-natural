@@ -16,7 +16,7 @@ const STATIC_ROUTES: Array<{ path: string; changefreq: string; priority: string 
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/shop", changefreq: "daily", priority: "0.9" },
   { path: "/collections", changefreq: "weekly", priority: "0.85" },
-  { path: "/collections/glow-ritual", changefreq: "weekly", priority: "0.8" },
+  { path: "/collections/glow-edit", changefreq: "weekly", priority: "0.8" },
   { path: "/collections/everyday-care", changefreq: "weekly", priority: "0.8" },
   { path: "/collections/monsoon-edit", changefreq: "weekly", priority: "0.8" },
   { path: "/ingredients", changefreq: "monthly", priority: "0.8" },

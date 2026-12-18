@@ -437,7 +437,7 @@ function ProductPage() {
         </Reveal>
         <div className="grid md:grid-cols-3 gap-px bg-hairline">
           {[
-            { q: "It feels less like skincare and more like a quiet pause.", n: "Ananya R." },
+            { q: "It feels less like skincare and more like a peaceful pause.", n: "Ananya R." },
             { q: "Replaced three bottles on my shelf.", n: "Meera S." },
             { q: "Honest products. You can smell the difference.", n: "Kabir J." },
           ].map((r) => (

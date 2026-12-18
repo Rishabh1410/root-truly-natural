@@ -241,7 +241,7 @@ export const ingredients = [
 
 export const testimonials = [
   {
-    quote: "It feels less like skincare and more like a quiet pause in the day.",
+    quote: "It feels less like skincare and more like a peaceful pause in the day.",
     name: "Ananya R.",
     city: "Mumbai",
   },

@@ -71,7 +71,7 @@ function About() {
               we always used ourselves.
             </p>
             <p className="mt-6 text-bone/65 leading-[1.85]">
-              Today, the workshop is bigger, but the batches are still small and handmade. Hence,
+              Today, the studio is bigger, but the batches are still small and handmade. Hence,
               you get the best.
             </p>
           </Reveal>
@@ -89,10 +89,16 @@ function About() {
         </Reveal>
         <div className="mt-10 sm:mt-16 grid md:grid-cols-2 gap-px bg-hairline">
           {[
-            ["Never compromise on purity.", "100% Pure botanical formulations."],
-            ["No harsh chemicals.", "Only plant-based, earth-sourced ingredients."],
-            ["No Animal Cruelty.", "Never tested on animals. Not now. Not ever."],
-            ["No Artificial fragrance, scent or ingredients.", "Nothing synthetic added — ever."],
+            [
+              "Never compromise on purity (100% Pure)",
+              "Only 100% pure plant-based and natural ingredients.",
+            ],
+            [
+              "No harsh chemicals, only plant-based ingredients",
+              "Formulated without parabens, sulphates, silicones or synthetics.",
+            ],
+            ["No Animal Cruelty", "Never tested on animals. Not now. Not ever."],
+            ["No Artificial fragrance, scent or ingredients", "Nothing synthetic added — ever."],
           ].map(([t, d]) => (
             <div key={t} className="bg-ink p-10 lg:p-14">
               <p className="font-display text-3xl text-bone leading-snug">{t}</p>

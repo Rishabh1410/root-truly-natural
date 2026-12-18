@@ -18,7 +18,7 @@ export const Route = createFileRoute("/collections")({
 
 const collections = [
   {
-    slug: "glow-ritual",
+    slug: "glow-edit",
     title: "The Glow Edit",
     count: 3,
     image: ASSETS.collection,

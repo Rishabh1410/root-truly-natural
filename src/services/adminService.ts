@@ -120,7 +120,7 @@ const DEFAULT_INSTAGRAM: InstagramTile[] = [
     id: "insta-6",
     imageUrl: ASSETS.glowFacePack,
     likesCount: 395,
-    caption: "A quiet moment of purification. Elevate your weekly face care routine.",
+    caption: "A gentle moment of purification. Elevate your weekly face care routine.",
     linkUrl: "https://instagram.com",
   },
 ];
@@ -321,12 +321,12 @@ export const DEFAULT_HOMEPAGE_COPY: HomepageCopy = {
   whyRootEyebrow: "Why Root",
   whyRootTitle: "Our promises.",
   whyRootPillars: [
-    { number: "01", title: "100% Pure Ingredients", description: "No synthetics, no fillers — only what the earth offers." },
-    { number: "02", title: "Plant-Based", description: "Rooted in botanicals and traditional Ayurvedic wisdom." },
-    { number: "03", title: "Handmade", description: "Stirred, poured and labelled by hand in small batches." },
-    { number: "04", title: "Cruelty Free", description: "Never tested on animals. Gentle on every life." },
-    { number: "05", title: "No Harsh Chemicals", description: "No parabens, sulphates, silicones or hidden fragrance." },
-    { number: "06", title: "All Skin Types", description: "Gentle formulations that respect every skin and scalp." },
+    { number: "01", title: "Cruelty Free", description: "Never tested on animals. Gentle on every life." },
+    { number: "02", title: "100% Pure Ingredients", description: "No synthetics, no fillers — only what the earth offers." },
+    { number: "03", title: "Plant-Based", description: "Rooted in botanicals and traditional Ayurvedic wisdom." },
+    { number: "04", title: "All Skin Types", description: "Gentle formulations that respect every skin and scalp." },
+    { number: "05", title: "Handmade", description: "Stirred, poured and labelled by hand in small batches." },
+    { number: "06", title: "No Harsh Chemicals", description: "No parabens, sulphates, silicones or hidden fragrance." },
   ],
   howToUseEyebrow: "How To Use",
   howToUseTitle: "A slow, simple routine.",
@@ -621,7 +621,10 @@ export const adminService = {
 
   // --- TESTIMONIALS ---
   getTestimonials(): Testimonial[] {
-    return this.get<Testimonial[]>(KEYS.TESTIMONIALS, DEFAULT_TESTIMONIALS);
+    return this.get<Testimonial[]>(KEYS.TESTIMONIALS, DEFAULT_TESTIMONIALS).map((t) => ({
+      ...t,
+      quote: (t.quote || "").replace(/\bquiet pause\b/gi, "peaceful pause"),
+    }));
   },
 
   saveTestimonial(testimonial: Testimonial): Testimonial {
@@ -1652,7 +1655,7 @@ export const adminService = {
         for (const row of cmsRows as { key: string; content: unknown }[]) {
           if (row.key === "homepage_media" && row.content) {
             this.set(KEYS.HOMEPAGE_MEDIA, row.content);
-            emitCmsEvent("root-homepage-media-change", row.content);
+            emitCmsEvent("root-homepage-media-change", this.getHomepageMedia());
           } else if (row.key === "section_visibility" && row.content) {
             this.set(KEYS.SECTION_VISIBILITY, row.content);
             emitCmsEvent("root-visibility-change", row.content);
@@ -1668,19 +1671,19 @@ export const adminService = {
               emailWebhookUrl: existing.emailWebhookUrl || "",
             };
             this.set(KEYS.CONTACT_SETTINGS, mergedContact);
-            emitCmsEvent("root-settings-change", stripContactSecrets(mergedContact));
+            emitCmsEvent("root-settings-change", stripContactSecrets(this.getContactSettings()));
           } else if (row.key === "testimonials" && Array.isArray(row.content)) {
             this.set(KEYS.TESTIMONIALS, row.content);
-            emitCmsEvent("root-testimonials-change", row.content);
+            emitCmsEvent("root-testimonials-change", this.getTestimonials());
           } else if (row.key === "instagram_tiles" && Array.isArray(row.content)) {
             this.set(KEYS.INSTAGRAM, row.content);
-            emitCmsEvent("root-instagram-change", row.content);
+            emitCmsEvent("root-instagram-change", this.getInstagramTiles());
           } else if (row.key === "featured_videos" && Array.isArray(row.content)) {
             this.set(KEYS.VIDEOS, row.content);
-            emitCmsEvent("root-videos-change", row.content);
+            emitCmsEvent("root-videos-change", this.getFeaturedVideos());
           } else if (row.key === "featured_reel" && row.content) {
             this.set(KEYS.REEL, row.content);
-            emitCmsEvent("root-reel-change", row.content);
+            emitCmsEvent("root-reel-change", this.getFeaturedReel());
           } else if (row.key === "instagram_config" && row.content) {
             const existingInsta = this.getInstagramConfig();
             const mergedInsta: InstagramConfig = {
@@ -1698,7 +1701,7 @@ export const adminService = {
             emitCmsEvent("root-shipping-change", row.content);
           } else if (row.key === "homepage_copy" && row.content) {
             this.set(KEYS.HOMEPAGE_COPY, row.content);
-            emitCmsEvent("root-homepage-copy-change", row.content);
+            emitCmsEvent("root-homepage-copy-change", this.getHomepageCopy());
           }
         }
       }

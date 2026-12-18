@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { shopService } from "@/services/shopService";
 import { ProductCard } from "@/components/site/ProductCard";
@@ -7,7 +7,7 @@ import { Product } from "@/types";
 import { buildRouteSeo } from "@/lib/seo";
 
 const meta: Record<string, { title: string; desc: string; slugs: string[] }> = {
-  "glow-ritual": {
+  "glow-edit": {
     title: "The Glow Edit",
     desc: "Herbal glow skincare essentials — pack, drops, and gentle botanical care made with 100% pure ingredients.",
     slugs: ["glow-face-pack", "glow-drops", "herbal-shampoo"],
@@ -26,6 +26,9 @@ const meta: Record<string, { title: string; desc: string; slugs: string[] }> = {
 
 export const Route = createFileRoute("/collections/$slug")({
   loader: ({ params }) => {
+    if (params.slug === "glow-ritual") {
+      throw redirect({ to: "/collections/$slug", params: { slug: "glow-edit" }, replace: true });
+    }
     const data = meta[params.slug];
     if (!data) throw notFound();
     return data;
