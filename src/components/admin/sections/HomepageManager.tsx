@@ -37,10 +37,41 @@ import { SmartVideoPlayer } from "@/components/site/SmartVideoPlayer";
 import { SectionVisibilityManager } from "./SectionVisibilityManager";
 import { HomepageCopyEditor } from "./HomepageCopyEditor";
 
+const HOMEPAGE_SUBTAB_KEY = "root-admin-homepage-tab";
+const VALID_HOMEPAGE_SUBTABS = [
+  "visibility",
+  "copy",
+  "media",
+  "reel",
+  "videos",
+  "instagram",
+  "testimonials",
+  "newsletter",
+] as const;
+type HomepageSubTab = (typeof VALID_HOMEPAGE_SUBTABS)[number];
+
 export function HomepageManager() {
-  const [activeTab, setActiveTab] = useState<
-    "visibility" | "copy" | "media" | "reel" | "videos" | "instagram" | "testimonials" | "newsletter"
-  >("visibility");
+  const [activeTab, setActiveTabState] = useState<HomepageSubTab>("visibility");
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(HOMEPAGE_SUBTAB_KEY) as HomepageSubTab | null;
+      if (saved && (VALID_HOMEPAGE_SUBTABS as readonly string[]).includes(saved)) {
+        setActiveTabState(saved);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setActiveTab = (tab: HomepageSubTab) => {
+    setActiveTabState(tab);
+    try {
+      sessionStorage.setItem(HOMEPAGE_SUBTAB_KEY, tab);
+    } catch {
+      // ignore
+    }
+  };
 
   // State arrays
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -154,6 +185,18 @@ export function HomepageManager() {
 
   useEffect(() => {
     loadAll();
+    const handleRemoteSync = () => {
+      // Keep local modal edits untouched while a modal is open
+      setTestimonials(adminService.getTestimonials());
+      setTiles(adminService.getInstagramTiles());
+      setVideos(adminService.getFeaturedVideos());
+    };
+    window.addEventListener("root-cms-change", handleRemoteSync);
+    window.addEventListener("storage", handleRemoteSync);
+    return () => {
+      window.removeEventListener("root-cms-change", handleRemoteSync);
+      window.removeEventListener("storage", handleRemoteSync);
+    };
   }, []);
 
   // --- CLOUD STORAGE & OPTIMIZED MEDIA UPLOAD ---

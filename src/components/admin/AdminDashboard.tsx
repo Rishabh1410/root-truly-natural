@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardSummary } from "./sections/DashboardSummary";
 import { OrdersManager } from "./sections/OrdersManager";
 import { AnalyticsSuite } from "./sections/AnalyticsSuite";
@@ -40,8 +40,42 @@ type AdminTab =
   | "security"
   | "settings";
 
+const ADMIN_TAB_STORAGE_KEY = "root-admin-active-tab";
+const VALID_ADMIN_TABS: AdminTab[] = [
+  "dashboard",
+  "orders",
+  "analytics",
+  "coupons",
+  "inventory",
+  "homepage",
+  "contact",
+  "permissions",
+  "security",
+  "settings",
+];
+
 export function AdminDashboard({ onBack }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
+  const [activeTab, setActiveTabState] = useState<AdminTab>("dashboard");
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY) as AdminTab | null;
+      if (saved && VALID_ADMIN_TABS.includes(saved)) {
+        setActiveTabState(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const setActiveTab = (tab: AdminTab) => {
+    setActiveTabState(tab);
+    try {
+      sessionStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const tabItems = [
     { id: "dashboard", label: "Dashboard", icon: Grid },

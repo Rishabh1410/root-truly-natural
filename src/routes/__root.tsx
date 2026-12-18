@@ -151,6 +151,20 @@ function RootComponent() {
         showToast.error("Sign-In Notice", errDesc);
         window.history.replaceState(null, "", window.location.pathname);
       }
+
+      let lastVisibleSync = Date.now();
+      const handleVisibility = () => {
+        if (
+          document.visibilityState === "visible" &&
+          !window.location.pathname.startsWith("/account") &&
+          Date.now() - lastVisibleSync > 5000
+        ) {
+          lastVisibleSync = Date.now();
+          adminService.syncFromSupabase();
+        }
+      };
+      document.addEventListener("visibilitychange", handleVisibility);
+      return () => document.removeEventListener("visibilitychange", handleVisibility);
     }
   }, []);
   return (

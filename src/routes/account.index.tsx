@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { authService } from "@/services/authService";
 import { Button } from "@/components/site/Button";
-import { lazy, Suspense } from "react";
 import { AuthForms } from "@/components/auth/AuthForms";
 import { ProfileDetailsCard } from "@/components/account/ProfileDetailsCard";
 
@@ -21,9 +20,31 @@ export const Route = createFileRoute("/account/")({
   component: Overview,
 });
 
+const ADMIN_VIEW_STORAGE_KEY = "root-admin-view";
+
 function Overview() {
   const { user, loading } = useAuth();
-  const [adminView, setAdminView] = useState<"profile" | "admin">("profile");
+  const [adminView, setAdminViewState] = useState<"profile" | "admin">("profile");
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(ADMIN_VIEW_STORAGE_KEY);
+      if (saved === "admin" || saved === "profile") {
+        setAdminViewState(saved);
+      }
+    } catch {
+      // ignore storage access issues
+    }
+  }, []);
+
+  const setAdminView = (next: "profile" | "admin") => {
+    setAdminViewState(next);
+    try {
+      sessionStorage.setItem(ADMIN_VIEW_STORAGE_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
 
   if (loading) {
     return (

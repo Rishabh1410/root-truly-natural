@@ -20,6 +20,7 @@ import { ASSETS, normalizeAssetUrl, testimonials as defaultTestimonials } from "
 import { ADMIN_EMAIL, COMPANY_DETAILS } from "@/lib/constants";
 import { supabase, isConfigured } from "@/lib/supabase";
 import { validateCouponEligibility } from "@/lib/coupons";
+import { showToast } from "@/lib/toast";
 
 // Helper keys for local storage
 const KEYS = {
@@ -472,17 +473,40 @@ function emitCmsEvent(eventName: string, detail?: unknown) {
   window.dispatchEvent(new CustomEvent("root-cms-change", { detail: { eventName, detail } }));
 }
 
-function syncHomepageContentKey(key: string, content: unknown) {
+async function syncHomepageContentKey(key: string, content: unknown): Promise<void> {
   if (!isConfigured) return;
-  Promise.resolve(
-    supabase.from("homepage_content").upsert({ key, content }, { onConflict: "key" }),
-  )
-    .then(({ error }) => {
-      if (error) {
-        console.warn(`[Admin Service] Supabase sync error for ${key}:`, error.message);
-      }
-    })
-    .catch((err) => console.warn(`[Admin Service] Supabase sync warning for ${key}:`, err));
+  try {
+    let { error } = await supabase
+      .from("homepage_content")
+      .upsert({ key, content }, { onConflict: "key" });
+
+    // If session token went stale while tab was backgrounded, refresh once and retry
+    if (
+      error &&
+      /jwt|token|expired|unauthorized|permission|row-level security/i.test(error.message || "")
+    ) {
+      const authApi = supabase.auth as { refreshSession?: () => Promise<unknown> };
+      await authApi.refreshSession?.().catch(() => null);
+      const retry = await supabase
+        .from("homepage_content")
+        .upsert({ key, content }, { onConflict: "key" });
+      error = retry.error;
+    }
+
+    if (error) {
+      console.warn(`[Admin Service] Supabase sync error for ${key}:`, error.message);
+      showToast.error(
+        "Database Save Failed",
+        `Changes for "${key}" could not save to Supabase (${error.message}). Please ensure you are signed in as admin.`,
+      );
+    }
+  } catch (err) {
+    console.warn(`[Admin Service] Supabase sync warning for ${key}:`, err);
+    showToast.error(
+      "Cloud Sync Error",
+      `Could not sync "${key}" to Supabase. Check your internet connection or admin session.`,
+    );
+  }
 }
 
 // Service Methods
