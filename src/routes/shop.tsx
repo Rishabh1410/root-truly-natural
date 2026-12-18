@@ -183,7 +183,7 @@ function Shop() {
         </Reveal>
         <Reveal delay={100}>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-bone leading-[1.05] max-w-3xl">
-            Everything we make, made with care.
+            Made with care, only for you.
           </h1>
         </Reveal>
 

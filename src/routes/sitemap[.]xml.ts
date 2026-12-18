@@ -21,7 +21,6 @@ const STATIC_ROUTES: Array<{ path: string; changefreq: string; priority: string 
   { path: "/collections/monsoon-edit", changefreq: "weekly", priority: "0.8" },
   { path: "/ingredients", changefreq: "monthly", priority: "0.8" },
   { path: "/about", changefreq: "monthly", priority: "0.8" },
-  { path: "/journal", changefreq: "weekly", priority: "0.8" },
   { path: "/faq", changefreq: "monthly", priority: "0.75" },
   { path: "/contact", changefreq: "monthly", priority: "0.75" },
   { path: "/policies", changefreq: "yearly", priority: "0.5" },

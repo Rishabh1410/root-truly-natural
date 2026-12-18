@@ -46,7 +46,6 @@ export function SiteFooter() {
             links={[
               { to: "/about", label: "Our Story" },
               { to: "/ingredients", label: "Ingredients" },
-              { to: "/journal", label: "Journal" },
               { to: "/contact", label: "Contact" },
             ]}
           />

@@ -78,7 +78,7 @@ export function HomepageCopyEditor() {
             Homepage Written Copy Editor
           </h2>
           <p className="text-xs text-bone/60">
-            Edit headlines, descriptions, buttons, rituals, and marquee phrases shown on your live
+            Edit headlines, descriptions, buttons, steps, and marquee phrases shown on your live
             homepage. Changes sync straight to Supabase cleanly with zero redeploy.
           </p>
         </div>
@@ -245,7 +245,7 @@ export function HomepageCopyEditor() {
 
         {/* 4. Film, Testimonials, Instagram & Newsletter */}
         <div className="bg-charcoal/40 border border-hairline p-6 space-y-4">
-          <p className="eyebrow text-emerald">Film, Reviews, Instagram & Slow Letter</p>
+          <p className="eyebrow text-emerald">Film, Reviews, Instagram & Queries</p>
           <div className="grid grid-cols-2 gap-3">
             <Field
               label="Film Eyebrow"

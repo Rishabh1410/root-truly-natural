@@ -11,7 +11,6 @@ const nav = [
   { to: "/collections", label: "Collections" },
   { to: "/ingredients", label: "Ingredients" },
   { to: "/about", label: "About" },
-  { to: "/journal", label: "Journal" },
   { to: "/contact", label: "Contact" },
 ] as const;
 

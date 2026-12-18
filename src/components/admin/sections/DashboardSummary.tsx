@@ -120,7 +120,7 @@ export function DashboardSummary({ onNavigate }: DashboardSummaryProps) {
       list.push({
         id: `activity-sub-${s.email}`,
         type: "newsletter",
-        title: `Slow Letter Subscription`,
+        title: `Subscriber Entry`,
         subtitle: `${s.email} subscribed via ${s.source || "form"}`,
         time: new Date(s.createdAt),
         badgeText: "SUBSCRIBED",

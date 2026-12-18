@@ -64,10 +64,10 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
     key: "story",
     number: "03",
     title: "Brand Story & Heritage",
-    tagline: "Skincare returned to its roots",
+    tagline: "Skincare should return to its roots",
     placement: "Upper Page",
     description:
-      "Artisanal heritage manifesto explaining cold-pressing, sun-warmed oils, hand-sifted clay, and link to full story.",
+      "Heritage manifesto detailing traditional sun-warmed oils, hand-sifted clay, and link to full story.",
     mediaType: "Editorial Narrative",
     icon: BookOpen,
   },
@@ -75,7 +75,7 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
     key: "featured",
     number: "04",
     title: "Featured Collection Showcase",
-    tagline: "Three quiet rituals",
+    tagline: "Made just for you",
     placement: "Upper Page",
     description:
       "High-definition product formulation cards (Saffron Glow Drops, Glow Face Pack, Herbal Shampoo) with pricing, hover alternate views, and shop links.",
@@ -86,7 +86,7 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
     key: "ingredients",
     number: "05",
     title: "Ingredient Philosophy",
-    tagline: "Names you know. Recipes you remember.",
+    tagline: "Gentle on skin. Effective on cause.",
     placement: "Mid Page",
     description:
       "Horizontal scroll card gallery showcasing raw botanical sources: Kashmiri Saffron, Multani Mitti, Sweet Almond Oil, and Hibiscus.",
@@ -97,28 +97,28 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
     key: "whyRoot",
     number: "06",
     title: "Why Root (Six Promises)",
-    tagline: "Six promises, kept quietly.",
+    tagline: "Our promises.",
     placement: "Mid Page",
     description:
-      "Interactive 6-pillar grid detailing 100% Natural, Handmade, Cruelty Free, Chemical Free, Small Batch, and Every Skin Type guarantees.",
+      "Interactive 6-pillar grid detailing Cruelty Free, 100% Pure Ingredients, Plant-Based, All Skin Types, Handmade, and No Harsh Chemicals guarantees.",
     mediaType: "Interactive Bento Grid",
     icon: CheckCircle2,
   },
   {
     key: "howToUse",
     number: "07",
-    title: "How To Use Ritual Steps",
-    tagline: "A slow, simple ritual.",
+    title: "How To Use Steps",
+    tagline: "A slow, simple routine.",
     placement: "Mid Page",
-    description: "4-step sequential skincare application ritual: Cleanse, Prepare, Treat, Wash.",
+    description: "4-step sequential skincare routine: Cleanse, Prepare, Treat, Nourish & Wash.",
     mediaType: "Step-by-Step Guide",
     icon: ListOrdered,
   },
   {
     key: "film",
     number: "08",
-    title: "Cinematic Studio Film Reel",
-    tagline: "The ritual, slowly.",
+    title: "Cinematic Feature Film Reel",
+    tagline: "Made slowly, with care.",
     placement: "Lower Mid Page",
     description:
       "16:9 full-width slow-motion video player capturing oil viscosity, natural studio light, and application with sound toggle.",
@@ -128,11 +128,11 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
   {
     key: "videos",
     number: "09",
-    title: "Video Rituals Library",
-    tagline: "Behind-the-scenes extractions",
+    title: "Craft Films Library",
+    tagline: "Behind-the-scenes infusions",
     placement: "Lower Mid Page",
     description:
-      "3-column video cards highlighting cold-pressing saffron seeds and marble stone-grinding, with full-screen theater video modal.",
+      "3-column video cards highlighting infusing saffron seeds and marble stone-grinding, with full-screen theater video modal.",
     mediaType: "Video Card Grid & Modal",
     icon: Video,
   },
@@ -140,7 +140,7 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
     key: "testimonials",
     number: "10",
     title: "Customer Testimonials",
-    tagline: "Said quietly",
+    tagline: "Real Words",
     placement: "Lower Page",
     description:
       "Curated customer reviews with animated quotes, customer name, city attributions, and navigation indicators.",
@@ -161,8 +161,8 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
   {
     key: "instagram",
     number: "12",
-    title: "Studio Instagram Feed",
-    tagline: "@trulyroot / From the studio",
+    title: "Brand Instagram Feed",
+    tagline: "@trulyroot / From our craft",
     placement: "Near Bottom",
     description:
       "6-tile square studio photography gallery linking directly to Instagram social media community.",
@@ -172,12 +172,12 @@ const SECTION_DEFINITIONS: SectionMeta[] = [
   {
     key: "newsletter",
     number: "13",
-    title: "Slow Letter / Newsletter",
-    tagline: "Occasional notes. Never noise.",
+    title: "Talk to us / Contact Queries",
+    tagline: "Send your queries here.",
     placement: "Bottom (Above Footer)",
     description:
-      "Direct email subscription input with instant subscriber registration into admin database.",
-    mediaType: "Interactive Form",
+      "Direct contact link and support email section at the bottom of the homepage.",
+    mediaType: "Contact CTA",
     icon: Mail,
   },
 ];

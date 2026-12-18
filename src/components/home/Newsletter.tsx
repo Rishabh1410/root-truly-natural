@@ -1,24 +1,11 @@
-import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Reveal } from "@/components/site/Reveal";
-import { adminService } from "@/services/adminService";
+import { useContactSettings } from "@/hooks/useContactSettings";
 import { useHomepageCopy } from "@/hooks/useCmsData";
-import { showToast } from "@/lib/toast";
 
 export function Newsletter() {
-  const [email, setEmail] = useState("");
   const copy = useHomepageCopy();
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-
-    adminService.saveNewsletterSubscriber(email.trim(), "footer");
-    showToast.success(
-      "Subscribed cleanly",
-      "Thank you. Your address is registered for occasional skincare notes.",
-    );
-    setEmail("");
-  };
+  const contact = useContactSettings();
 
   return (
     <section className="bg-ink py-20 sm:py-28 lg:py-40">
@@ -34,26 +21,22 @@ export function Newsletter() {
           </h2>
         </Reveal>
         <Reveal delay={200}>
-          <form
-            onSubmit={handleSubmit}
-            className="mt-10 sm:mt-12 flex flex-col sm:flex-row gap-3 sm:gap-2 border-b border-hairline pb-3 sm:pb-2"
-          >
-            <input
-              type="email"
-              required
-              aria-label={copy.newsletterPlaceholder}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={copy.newsletterPlaceholder}
-              className="flex-1 bg-transparent text-bone placeholder:text-bone/40 outline-none py-3 px-2 font-mono text-sm text-center sm:text-left"
-            />
-            <button
-              type="submit"
-              className="text-bone text-[11px] tracking-[0.24em] uppercase px-6 py-2.5 sm:py-0 hover:text-emerald transition-colors font-medium"
+          <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center bg-bone text-ink px-8 py-4 text-[11px] font-medium tracking-[0.22em] uppercase hover:bg-emerald hover:text-bone transition-colors"
             >
-              {copy.newsletterButton}
-            </button>
-          </form>
+              {copy.newsletterButton || "Contact us →"}
+            </Link>
+            {contact.email && (
+              <a
+                href={`mailto:${contact.email}`}
+                className="inline-flex items-center justify-center border border-bone/25 text-bone px-7 py-4 text-[11px] font-medium tracking-[0.22em] uppercase hover:border-emerald hover:text-emerald transition-colors"
+              >
+                {contact.email}
+              </a>
+            )}
+          </div>
         </Reveal>
       </div>
     </section>

@@ -16,7 +16,7 @@ export function FeaturedVideosList() {
     <section className="bg-ink pb-20 sm:pb-28 lg:pb-40">
       <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-12">
         <Reveal>
-          <p className="eyebrow text-bone/45 mb-10 uppercase tracking-[0.24em]">Video Rituals</p>
+          <p className="eyebrow text-bone/45 mb-10 uppercase tracking-[0.24em]">Craft Films</p>
         </Reveal>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {videos.map((vid, idx) => (

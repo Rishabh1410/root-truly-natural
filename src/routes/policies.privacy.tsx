@@ -28,7 +28,7 @@ function PrivacyPolicyPage() {
       <H2>How we use it</H2>
       <P>
         To fulfil orders, respond to your messages and — only with your consent — send you
-        occasional letters about new arrivals and rituals.
+        occasional letters about new arrivals and formulations.
       </P>
       <H2>How we protect it</H2>
       <P>

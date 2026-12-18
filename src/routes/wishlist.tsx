@@ -88,7 +88,7 @@ function WishlistPage() {
     return (
       <div className="pt-40 pb-40 text-center flex flex-col items-center justify-center min-h-[60vh] bg-ink">
         <Loader2 className="animate-spin text-bone/45 w-10 h-10 mb-4" />
-        <p className="eyebrow animate-pulse">Recalling saved rituals...</p>
+        <p className="eyebrow animate-pulse">Recalling saved formulations...</p>
       </div>
     );
   }
@@ -135,7 +135,7 @@ function WishlistPage() {
             <Heart className="w-10 h-10 text-bone/25 mx-auto mb-6 stroke-[1.2]" />
             <p className="text-bone/65 text-sm mb-8 italic">
               Your wishlist is currently a quiet space. Explore our catalog of fresh botanicals to
-              curate your personal skincare ritual.
+              curate your personal skincare collection.
             </p>
             <LinkButton to="/shop" variant="filled" className="text-xs">
               Explore the Collection
@@ -343,7 +343,7 @@ function WishlistPage() {
               to="/shop"
               className="link-underline font-medium hover:text-bone transition-colors"
             >
-              Curated Rituals
+              Curated Collection
             </Link>
           </div>
         </section>

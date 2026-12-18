@@ -291,7 +291,7 @@ export function HomepageManager() {
       heroType: mediaHeroType,
       heroUrl: mediaHeroUrl.trim(),
       heroPosterUrl: mediaHeroPosterUrl.trim() || ASSETS.collection,
-      heroTitle: mediaHeroTitle.trim() || "The Glow Ritual",
+      heroTitle: mediaHeroTitle.trim() || "The Glow Edit",
       storyImageUrl: mediaStoryImageUrl.trim() || ASSETS.glowDrops,
       sustainabilityImageUrl: mediaSustainabilityImageUrl.trim() || ASSETS.collection,
     };
@@ -361,7 +361,7 @@ export function HomepageManager() {
     };
     adminService.saveFeaturedVideo(vData);
     showToast.success(
-      "Video Ritual Saved",
+      "Craft Film Saved",
       "Supplementary video clip configuration stored successfully.",
     );
     setShowVideoModal(false);
@@ -369,9 +369,9 @@ export function HomepageManager() {
   };
 
   const handleDeleteVideo = (id: string) => {
-    if (confirm("Are you sure you want to remove this video ritual?")) {
+    if (confirm("Are you sure you want to remove this craft film?")) {
       adminService.deleteFeaturedVideo(id);
-      showToast.success("Video Deleted", "Ritual video removed cleanly.");
+      showToast.success("Video Deleted", "Craft film removed cleanly.");
       loadAll();
     }
   };
@@ -466,7 +466,7 @@ export function HomepageManager() {
             "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&q=80&w=600",
           likesCount: 512,
           caption:
-            "Slow-grinding pure white clay with cold-pressed sweet almond oils. Our weekly face pack formulation, preparing fresh batches today.",
+            "Slow-grinding pure white clay with sweet almond oils. Our weekly face pack formulation, preparing fresh batches today.",
           linkUrl: "https://instagram.com",
         },
         {
@@ -484,7 +484,7 @@ export function HomepageManager() {
             "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=600",
           likesCount: 764,
           caption:
-            "Hibiscus petals dried in the sun, slowly infused in extra virgin coconut oil. The ancient ritual of hair cleansing returned to you.",
+            "Hibiscus petals dried in the sun, slowly infused in extra virgin coconut oil. Traditional hair cleansing care returned to you.",
           linkUrl: "https://instagram.com",
         },
         {
@@ -622,7 +622,7 @@ export function HomepageManager() {
             { id: "copy", label: "✍️ Written Copy" },
             { id: "media", label: "🖼️ Homepage Media" },
             { id: "reel", label: "🎥 Cinematic Reel" },
-            { id: "videos", label: "📹 Video Rituals" },
+            { id: "videos", label: "📹 Craft Films" },
             { id: "instagram", label: "📸 Instagram Feed" },
             { id: "testimonials", label: "💬 Testimonials" },
             { id: "newsletter", label: "✉️ Subscribers" },
@@ -777,7 +777,7 @@ export function HomepageManager() {
                       type="text"
                       value={mediaHeroTitle}
                       onChange={(e) => setMediaHeroTitle(e.target.value)}
-                      placeholder="The Glow Ritual"
+                      placeholder="The Glow Edit"
                       className="w-full bg-transparent border-b border-hairline focus:border-emerald outline-none py-1.5 text-xs text-bone font-medium"
                     />
                   </label>
@@ -1003,7 +1003,7 @@ export function HomepageManager() {
             <div className="space-y-4 animate-fade-in">
               <div className="flex justify-between items-center border-b border-hairline/40 pb-3">
                 <div>
-                  <h4 className="font-display text-base text-bone">Supplementary Video Rituals</h4>
+                  <h4 className="font-display text-base text-bone">Supplementary Craft Films</h4>
                   <p className="text-[10px] text-bone/40">
                     Manage additional process or botanical harvesting video snippets.
                   </p>
@@ -1012,13 +1012,13 @@ export function HomepageManager() {
                   onClick={handleOpenCreateVideo}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-hairline hover:border-emerald text-bone text-[9px] tracking-widest uppercase transition-colors"
                 >
-                  <Plus className="w-3 h-3" /> Append Ritual Video
+                  <Plus className="w-3 h-3" /> Append Craft Film
                 </button>
               </div>
 
               {videos.length === 0 ? (
                 <div className="py-20 text-center border border-hairline border-dashed text-bone/40 text-xs font-mono">
-                  No video rituals loaded. Click append to get started.
+                  No craft films loaded. Click append to get started.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1579,7 +1579,7 @@ export function HomepageManager() {
                 <textarea
                   value={tileCaption}
                   onChange={(e) => setTileCaption(e.target.value)}
-                  placeholder="Fresh batch completed. 100% cold-pressed..."
+                  placeholder="Fresh batch completed. 100% pure..."
                   rows={3}
                   className="w-full bg-charcoal/40 border border-hairline focus:border-emerald outline-none p-2.5 text-bone text-xs"
                 />
@@ -1613,7 +1613,7 @@ export function HomepageManager() {
             className="border border-hairline bg-charcoal w-full max-w-lg p-6 space-y-6"
           >
             <h3 className="font-display text-base text-bone pb-2 border-b border-hairline font-medium">
-              {editingVideo ? "Edit Video Ritual" : "Append Video Ritual"}
+              {editingVideo ? "Edit Craft Film" : "Append Craft Film"}
             </h3>
 
             <div className="space-y-4">
@@ -1648,7 +1648,7 @@ export function HomepageManager() {
 
               <div className="grid grid-cols-2 gap-4">
                 <label className="block">
-                  <span className="eyebrow text-bone/55 block mb-1">Ritual Title</span>
+                  <span className="eyebrow text-bone/55 block mb-1">Film Title</span>
                   <input
                     type="text"
                     required
@@ -1694,7 +1694,7 @@ export function HomepageManager() {
                   htmlFor="vidIsPublished"
                   className="text-[10px] tracking-wider uppercase text-bone select-none cursor-pointer"
                 >
-                  Publish to Homepage Video Rituals reel instantly
+                  Publish to Homepage Craft Films section instantly
                 </label>
               </div>
             </div>

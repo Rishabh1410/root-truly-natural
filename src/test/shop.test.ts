@@ -17,9 +17,9 @@ describe("Truly Natural Shop & Order Pipeline — Integration Tests", () => {
   const mockProduct1: Product = {
     slug: "glow-drops",
     name: "Saffron Glow Drops",
-    tagline: "Cold-pressed facial elixir",
+    tagline: "For moisturised, glowy, soft skin",
     size: "15 ml",
-    short: "Cold-pressed facial elixir",
+    short: "For moisturised, glowy, soft skin",
     directions: ["Apply 2-3 drops"],
     shelfLife: "12 months",
     category: "face",

@@ -8,7 +8,7 @@ describe("Multi-Image Product Formulation", () => {
     const multiImageProduct: Product = {
       slug: "test-multi-image-serum",
       name: "Botanical Multi-Image Serum",
-      tagline: "Formulated with pure cold-pressed botanicals",
+      tagline: "Formulated with pure botanical oils",
       price: 1800,
       size: "50 ml",
       image: "data:image/webp;base64,primaryMockImageData",

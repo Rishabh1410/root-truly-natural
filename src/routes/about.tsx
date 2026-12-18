@@ -11,13 +11,13 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Root is a small natural skincare studio in India. Handmade, cold-pressed and stone-ground in small batches.",
+          "Root is an Ayurvedic botanical skincare craft in India. 100% pure, plant-based, and handmade in small batches.",
       },
       { property: "og:title", content: "About Root — Truly Natural" },
       {
         property: "og:description",
         content:
-          "A small studio crafting truly natural skincare. Handmade, cold-pressed, and stone-ground.",
+          "Inspired by Ayurveda and made with care. 100% pure plant-based skincare made by hand in small batches.",
       },
       { property: "og:image", content: ASSETS.collection },
       { property: "og:type", content: "website" },
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "twitter:description",
         content:
-          "A small studio crafting truly natural skincare. Handmade, cold-pressed, and stone-ground.",
+          "Inspired by Ayurveda and made with care. 100% pure plant-based skincare made by hand in small batches.",
       },
     ],
     links: [{ rel: "canonical", href: "https://trulyroot.com/about" }],
@@ -48,7 +48,7 @@ function About() {
         </Reveal>
         <Reveal delay={100}>
           <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-bone leading-[1.02] sm:leading-[0.98] max-w-5xl">
-            We make things slowly, so they last.
+            Inspired by Ayurveda and made with care.
           </h1>
         </Reveal>
       </section>
@@ -58,7 +58,7 @@ function About() {
           <div className="aspect-[4/5] overflow-hidden">
             <img
               src={media.storyImageUrl || media.heroPosterUrl || ASSETS.collection}
-              alt="Root studio"
+              alt="Root Ayurvedic formulation"
               className="w-full h-full object-cover"
             />
           </div>
@@ -69,19 +69,19 @@ function About() {
           </Reveal>
           <Reveal delay={200}>
             <h2 className="font-display text-4xl md:text-5xl text-bone leading-[1.05]">
-              A small kitchen.
-              <br />A few honest jars.
+              Ages-old formula.
+              <br />Found its way back.
             </h2>
           </Reveal>
           <Reveal delay={300}>
             <p className="mt-8 text-bone/75 leading-[1.85] text-lg">
-              Root began at a kitchen counter, with a single bottle of cold-pressed almond oil and a
-              clay pot. We made what our mothers and grandmothers made — and only what we would use
-              ourselves.
+              Root began at a kitchen counter with ingredients that our grandmothers used for ages.
+              With the knowledge of Ayurveda and the experience of our ancestors, we made only what
+              we always used ourselves.
             </p>
             <p className="mt-6 text-bone/65 leading-[1.85]">
-              Today, the studio is bigger and the batches are still small. The recipe — careful,
-              slow, honest — has not changed.
+              Today, the workshop is bigger, but the batches are still small and handmade. Hence,
+              you get the best.
             </p>
           </Reveal>
         </div>
@@ -93,15 +93,15 @@ function About() {
         </Reveal>
         <Reveal delay={100}>
           <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-bone leading-[1.04] max-w-3xl">
-            What we will never do.
+            What we stand by.
           </h2>
         </Reveal>
         <div className="mt-10 sm:mt-16 grid md:grid-cols-2 gap-px bg-hairline">
           {[
-            ["Never use parabens, sulphates or silicones.", "Not even traces."],
-            ["Never test on animals.", "Not now. Not ever."],
-            ["Never add what we cannot pronounce.", "If we wouldn't eat it, we won't bottle it."],
-            ["Never rush a batch.", "If it needs three weeks, it gets three weeks."],
+            ["Never compromise on purity.", "100% Pure botanical formulations."],
+            ["No harsh chemicals.", "Only plant-based, earth-sourced ingredients."],
+            ["No Animal Cruelty.", "Never tested on animals. Not now. Not ever."],
+            ["No Artificial fragrance, scent or ingredients.", "Nothing synthetic added — ever."],
           ].map(([t, d]) => (
             <div key={t} className="bg-ink p-10 lg:p-14">
               <p className="font-display text-3xl text-bone leading-snug">{t}</p>
@@ -117,7 +117,7 @@ function About() {
         </Reveal>
         <Reveal delay={100}>
           <h2 className="font-display text-5xl md:text-6xl text-bone leading-[1.04] max-w-3xl mb-16">
-            Three weeks, four hands.
+            Slow, Careful, Traditional Methods.
           </h2>
         </Reveal>
         <div className="grid md:grid-cols-3 gap-px bg-hairline">
@@ -125,17 +125,17 @@ function About() {
             {
               n: "I",
               t: "Source",
-              d: "Botanicals from farms we have visited. Dried, sorted, weighed by hand.",
+              d: "100% pure and best-quality ingredients. Even the oils are pressed by us.",
             },
             {
               n: "II",
               t: "Infuse",
-              d: "Slow infusion in cold-pressed oils over many days. No heat. No haste.",
+              d: "Old Ayurvedic methods are used, such as Tail Paka, Sneha Paka, etc.",
             },
             {
               n: "III",
-              t: "Bottle",
-              d: "Filled into glass, sealed, labelled and dispatched within the week.",
+              t: "Packaging",
+              d: "Filled into bottles and jars, sealed, labelled and dispatched within the week.",
             },
           ].map((s) => (
             <div key={s.n} className="bg-ink p-10 lg:p-14">
@@ -149,12 +149,12 @@ function About() {
 
       <section className="mx-auto max-w-3xl px-6 lg:px-12 mt-40 mb-16 text-center">
         <Reveal>
-          <p className="eyebrow mb-6">Natural Philosophy</p>
+          <p className="eyebrow mb-6">Our Philosophy</p>
         </Reveal>
         <Reveal delay={100}>
           <p className="font-display text-3xl md:text-4xl text-bone leading-[1.3] italic">
-            “There is enough in the earth to make us well. The work is to remember it — and then to
-            leave it alone.”
+            Care should be gentle and beneficial in the long term without disrupting your natural
+            barriers. It shouldn’t be harsh and temporary.
           </p>
         </Reveal>
       </section>

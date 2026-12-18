@@ -264,7 +264,7 @@ function Orders() {
 
               {/* Point: Delivered */}
               <TimelinePoint
-                label="Ritual Active"
+                label="Delivered"
                 active={selectedOrder.status === "delivered"}
                 current={selectedOrder.status === "delivered"}
               />

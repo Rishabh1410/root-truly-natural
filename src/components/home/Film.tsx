@@ -57,7 +57,7 @@ export function FilmPlayer() {
       <SmartVideoPlayer
         src={reel?.videoUrl}
         poster={posterSrc}
-        title={reel?.title || "Root Studio Film"}
+        title={reel?.title || "Root Feature Film"}
         autoplay
         muted
         loop

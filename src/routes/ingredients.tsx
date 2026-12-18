@@ -39,7 +39,7 @@ function Ingredients() {
         </Reveal>
         <Reveal delay={100}>
           <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-bone leading-[1.02] sm:leading-[0.98] max-w-5xl">
-            Every ingredient, explained.
+            The Ingredients used for ages:
           </h1>
         </Reveal>
       </header>
@@ -47,7 +47,9 @@ function Ingredients() {
         {ingredients.map((ing, i) => (
           <Reveal key={ing.name} delay={i * 60}>
             <article className="grid lg:grid-cols-12 gap-6 lg:gap-8 py-10 sm:py-14 group hover:bg-charcoal/30 transition-colors duration-700 px-2">
-              <p className="lg:col-span-1 font-display text-2xl sm:text-3xl text-emerald">0{i + 1}</p>
+              <p className="lg:col-span-1 font-display text-2xl sm:text-3xl text-emerald">
+                {String(i + 1).padStart(2, "0")}
+              </p>
               <h2 className="lg:col-span-3 font-display text-3xl sm:text-4xl md:text-5xl text-bone leading-[1.05]">
                 {ing.name}
               </h2>

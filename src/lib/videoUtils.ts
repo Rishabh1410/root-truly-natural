@@ -1,6 +1,6 @@
 /**
  * Resolves video URLs from external platforms (YouTube, Vimeo, Stream/iframe embeds)
- * as well as direct .mp4/.webm files so Hero, Film, and Video Rituals work with any link.
+ * as well as direct .mp4/.webm files so Hero, Film, and Craft Films work with any link.
  */
 
 export interface ResolvedVideoSource {

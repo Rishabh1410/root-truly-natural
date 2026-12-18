@@ -156,7 +156,7 @@ function CartPage() {
     remove(slug);
     showToast.success(
       "Moved to wishlist",
-      `${productName} is saved in your curated ritual collection.`,
+      `${productName} is saved in your curated collection.`,
     );
   };
 
@@ -550,7 +550,7 @@ function CartPage() {
                   <div className="mt-4 bg-ink/30 border border-hairline p-3 text-[10px] space-y-1.5 text-bone/60">
                     <p className="font-semibold text-bone/80 flex items-center gap-1">
                       <Percent className="w-3 h-3 text-emerald" />
-                      Available Ritual Discounts:
+                      Available Offer Discounts:
                     </p>
                     <ul className="space-y-1 divide-y divide-hairline/30">
                       {availableCoupons.slice(0, 5).map((c) => {

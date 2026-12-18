@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "keywords",
         content:
-          "Root Truly Natural, trulyroot, pure gentle honest skincare, organic natural skincare India, herbal hair oil, herbal shampoo, glow drops, glow face pack, cold-pressed botanical skincare",
+          "Root Truly Natural, trulyroot, pure gentle honest skincare, organic natural skincare India, herbal hair oil, herbal shampoo, glow drops, glow face pack, ayurvedic botanical skincare",
       },
       { name: "author", content: "Root — Truly Natural" },
       { name: "robots", content: "index, follow, max-image-preview:large" },

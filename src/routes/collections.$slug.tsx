@@ -7,7 +7,7 @@ import { Product } from "@/types";
 
 const meta: Record<string, { title: string; desc: string; slugs: string[] }> = {
   "glow-ritual": {
-    title: "The Glow Ritual",
+    title: "The Glow Edit",
     desc: "A three-step return to radiance — pack, drops, repeat.",
     slugs: ["glow-face-pack", "glow-drops", "herbal-shampoo"],
   },

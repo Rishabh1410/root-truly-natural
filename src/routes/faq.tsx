@@ -38,7 +38,7 @@ function getSections(contactEmail: string) {
       items: [
         [
           "What makes Root different?",
-          "We make small batches by hand using cold-pressed and traditionally sourced ingredients. Nothing synthetic. Nothing rushed.",
+          "We make small batches by hand inspired by Ayurveda using 100% pure plant-based and traditionally sourced ingredients. Nothing synthetic. Nothing rushed.",
         ],
         ["Are your products tested on animals?", "Never."],
         [

@@ -162,7 +162,7 @@ export function ArticleSchema({
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": siteUrl ? `${siteUrl}/journal` : "/journal",
+      "@id": siteUrl ? `${siteUrl}/about` : "/about",
     },
   };
   return <StructuredData data={data} />;
@@ -181,8 +181,8 @@ export function BlogSchema({
 } = {}) {
   return (
     <ArticleSchema
-      headline={headline || "Root Botanical Journal"}
-      description={description || "Notes on cold-pressed skincare, small-batch rituals, and botanical craft."}
+      headline={headline || "Root Botanical Notes"}
+      description={description || "Notes on Ayurvedic skincare, small-batch care, and botanical craft."}
       datePublished={datePublished}
       authorName={authorName}
     />
@@ -199,7 +199,7 @@ export function FAQPageSchema() {
         name: "What makes Root products different?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "We make small batches by hand using cold-pressed and traditionally sourced ingredients. Nothing synthetic, no artificial fragrance or harsh chemicals.",
+          text: "We make small batches by hand inspired by Ayurveda using 100% pure plant-based and traditionally sourced ingredients. Nothing synthetic, no artificial fragrance or harsh chemicals.",
         },
       },
       {

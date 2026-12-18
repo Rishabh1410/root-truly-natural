@@ -38,7 +38,7 @@ export function IngredientPhilosophy() {
               <Reveal key={ing.name} delay={i * 60}>
                 <article className="w-[260px] sm:w-[280px] md:w-[320px] shrink-0 bg-ink text-bone p-6 sm:p-8 aspect-[3/4] flex flex-col justify-between">
                   <div>
-                    <span className="eyebrow text-emerald">0{i + 1}</span>
+                    <span className="eyebrow text-emerald">{String(i + 1).padStart(2, "0")}</span>
                     <h3 className="font-display text-3xl mt-6 leading-tight">{ing.name}</h3>
                     <p className="text-bone/55 text-xs tracking-[0.18em] uppercase mt-2">
                       {ing.purpose}

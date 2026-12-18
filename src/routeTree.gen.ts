@@ -14,7 +14,6 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as PoliciesRouteImport } from './routes/policies'
-import { Route as JournalRouteImport } from './routes/journal'
 import { Route as IngredientsRouteImport } from './routes/ingredients'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -63,11 +62,6 @@ const SearchRoute = SearchRouteImport.update({
 const PoliciesRoute = PoliciesRouteImport.update({
   id: '/policies',
   path: '/policies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JournalRoute = JournalRouteImport.update({
-  id: '/journal',
-  path: '/journal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IngredientsRoute = IngredientsRouteImport.update({
@@ -201,7 +195,6 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/ingredients': typeof IngredientsRoute
-  '/journal': typeof JournalRoute
   '/policies': typeof PoliciesRouteWithChildren
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
@@ -232,7 +225,6 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/ingredients': typeof IngredientsRoute
-  '/journal': typeof JournalRoute
   '/policies': typeof PoliciesRouteWithChildren
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
@@ -265,7 +257,6 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/ingredients': typeof IngredientsRoute
-  '/journal': typeof JournalRoute
   '/policies': typeof PoliciesRouteWithChildren
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
@@ -299,7 +290,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/ingredients'
-    | '/journal'
     | '/policies'
     | '/search'
     | '/shop'
@@ -330,7 +320,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/ingredients'
-    | '/journal'
     | '/policies'
     | '/search'
     | '/shop'
@@ -362,7 +351,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/ingredients'
-    | '/journal'
     | '/policies'
     | '/search'
     | '/shop'
@@ -395,7 +383,6 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   IngredientsRoute: typeof IngredientsRoute
-  JournalRoute: typeof JournalRoute
   PoliciesRoute: typeof PoliciesRouteWithChildren
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRoute
@@ -443,13 +430,6 @@ declare module '@tanstack/react-router' {
       path: '/policies'
       fullPath: '/policies'
       preLoaderRoute: typeof PoliciesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/journal': {
-      id: '/journal'
-      path: '/journal'
-      fullPath: '/journal'
-      preLoaderRoute: typeof JournalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ingredients': {
@@ -682,7 +662,6 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   IngredientsRoute: IngredientsRoute,
-  JournalRoute: JournalRoute,
   PoliciesRoute: PoliciesRouteWithChildren,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRoute,

@@ -9,10 +9,10 @@ export const Route = createFileRoute("/collections")({
       {
         name: "description",
         content:
-          "Curated Root — Truly Natural collections by botanical ritual, ingredient, and season.",
+          "Curated Root — Truly Natural collections by botanical formulation, ingredient, and season.",
       },
       { property: "og:title", content: "Root Collections — Truly Natural" },
-      { property: "og:description", content: "Curated rituals — by ingredient, by season." },
+      { property: "og:description", content: "Curated collections — by ingredient, by season." },
       { property: "og:url", content: "https://trulyroot.com/collections" },
     ],
     links: [{ rel: "canonical", href: "https://trulyroot.com/collections" }],
@@ -23,17 +23,17 @@ export const Route = createFileRoute("/collections")({
 const collections = [
   {
     slug: "glow-ritual",
-    title: "The Glow Ritual",
+    title: "The Glow Edit",
     count: 3,
     image: ASSETS.collection,
-    desc: "Drops, pack, ritual — for radiance returned slowly.",
+    desc: "Drops, pack, and gentle care — for radiance returned slowly.",
   },
   {
     slug: "everyday-care",
     title: "Everyday Care",
     count: 2,
     image: ASSETS.herbalShampoo,
-    desc: "The quiet basics, used often.",
+    desc: "The pure basics, used often.",
   },
   {
     slug: "monsoon-edit",
@@ -53,7 +53,7 @@ function Collections() {
         </Reveal>
         <Reveal delay={100}>
           <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-bone leading-[1.02] max-w-3xl">
-            Curated by ritual.
+            Curated with care.
           </h1>
         </Reveal>
       </header>

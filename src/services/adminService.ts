@@ -92,7 +92,7 @@ const DEFAULT_INSTAGRAM: InstagramTile[] = [
     id: "insta-2",
     imageUrl: ASSETS.glowDrops,
     likesCount: 624,
-    caption: "Cold-pressed saffron drops. Lightweight hydration for Indian summers.",
+    caption: "Saffron Glow Drops. Lightweight hydration for Indian summers.",
     linkUrl: "https://instagram.com",
   },
   {
@@ -106,7 +106,7 @@ const DEFAULT_INSTAGRAM: InstagramTile[] = [
     id: "insta-4",
     imageUrl: ASSETS.herbalShampoo,
     likesCount: 518,
-    caption: "Infusing hibiscus, amla and bhringraj. Our signature hair cleansing ritual.",
+    caption: "Infusing hibiscus, amla and bhringraj. Our signature hair cleansing formula.",
     linkUrl: "https://instagram.com",
   },
   {
@@ -128,7 +128,7 @@ const DEFAULT_INSTAGRAM: InstagramTile[] = [
 export const DEFAULT_REEL: FeaturedReel = {
   videoUrl: "",
   posterUrl: ASSETS.collection,
-  title: "Glow Drops Studio Film",
+  title: "Glow Drops Feature Film",
   duration: "03:12",
 };
 
@@ -180,7 +180,7 @@ export const DEFAULT_HOMEPAGE_MEDIA: HomepageMedia = {
   heroUrl: ASSETS.collection,
   heroPosterUrl: ASSETS.collection,
   heroSecondaryUrl: "",
-  heroTitle: "The Glow Ritual",
+  heroTitle: "The Glow Edit",
   storyImageUrl: ASSETS.glowDrops,
   sustainabilityImageUrl: ASSETS.glowFacePack,
 };
@@ -190,8 +190,8 @@ const DEFAULT_VIDEOS: FeaturedVideo[] = [
     id: "vid-1",
     videoUrl: "",
     posterUrl: ASSETS.glowDrops,
-    title: "Cold-pressing Saffron Seeds",
-    description: "Our signature process of extracting pure saffron crocus essences.",
+    title: "Infusing Saffron Seeds",
+    description: "Our traditional process of infusing pure saffron crocus essences.",
     duration: "00:45",
     isPublished: true,
   },
@@ -287,61 +287,61 @@ export const DEFAULT_ADMIN_PERMISSIONS: AdminPermissionEntry[] = [
 
 export const DEFAULT_HOMEPAGE_COPY: HomepageCopy = {
   heroEyebrow: "Est. India · Truly Natural",
-  heroTitleLine1: "Pure.",
+  heroTitleLine1: "100% Pure.",
   heroTitleLine2: "Gentle.",
   heroTitleAccent: "Honest.",
   heroSubtitle:
-    "Skincare returned to its roots. Cold-pressed, stone-ground and slowly infused — made by hand, in small batches.",
+    "Self-care that actually cares about you. Inspired by Ayurveda, 100% pure ingredients, plant-based, gentle, and made by hand in small batches.",
   heroPrimaryCta: "Shop the Collection",
   heroSecondaryCta: "Discover our story →",
   marqueeItems: [
-    "Handcrafted",
-    "Small Batch",
     "Cruelty Free",
-    "Cold Pressed",
-    "Chemical Free",
-    "Made in India",
+    "100% Pure Ingredients",
+    "Plant-Based",
+    "All Skin Types",
+    "Handmade",
+    "No Harsh Chemicals",
   ],
   storyEyebrow: "The Brand",
   storyTitlePrefix: "Skincare should return to its",
   storyTitleAccent: "roots.",
   storyParagraph1:
-    "We grew up among recipes that had no labels — oils warmed in the sun, clay sifted by hand, petals dried for the next monsoon. Root is built on those rituals, kept simple and made with care.",
+    "We grew up among recipes that had no labels — oils warmed in the sun, clay sifted by hand, petals dried for the next monsoon. Root is built on those traditions, kept simple and made with care.",
   storyParagraph2:
     "Nothing is added that does not belong. Nothing is hidden behind a name you cannot pronounce.",
   storyCta: "Read the full story →",
   featuredEyebrow: "The Collection",
-  featuredTitle: "Four quiet rituals.",
+  featuredTitle: "Made just for you.",
   featuredCta: "View all →",
   ingredientsEyebrow: "Ingredient Philosophy",
-  ingredientsTitleLine1: "Names you know.",
-  ingredientsTitleAccent: "Recipes you remember.",
+  ingredientsTitleLine1: "Gentle on skin.",
+  ingredientsTitleAccent: "Effective on cause.",
   ingredientsSubtitle:
-    "Every ingredient earns its place by tradition first, evidence second. We share each one — origin, purpose, the reason it is here.",
+    "Every ingredient is chosen based on its benefits, and our grandmothers have been using them for over 1000 years in our tradition.",
   whyRootEyebrow: "Why Root",
-  whyRootTitle: "Six promises, kept quietly.",
+  whyRootTitle: "Our promises.",
   whyRootPillars: [
-    { number: "01", title: "100% Natural", description: "No synthetics, no fillers — only what the earth offers." },
-    { number: "02", title: "Handmade", description: "Stirred, poured and labelled by hand in small batches." },
-    { number: "03", title: "Cruelty Free", description: "Never tested on animals. Loved by ours." },
-    { number: "04", title: "Chemical Free", description: "No parabens, sulphates, silicones or hidden fragrance." },
-    { number: "05", title: "Small Batch", description: "Made in limited quantities to stay fresh and honest." },
-    { number: "06", title: "Every Skin Type", description: "Quiet formulations that respect every skin." },
+    { number: "01", title: "100% Pure Ingredients", description: "No synthetics, no fillers — only what the earth offers." },
+    { number: "02", title: "Plant-Based", description: "Rooted in botanicals and traditional Ayurvedic wisdom." },
+    { number: "03", title: "Handmade", description: "Stirred, poured and labelled by hand in small batches." },
+    { number: "04", title: "Cruelty Free", description: "Never tested on animals. Gentle on every life." },
+    { number: "05", title: "No Harsh Chemicals", description: "No parabens, sulphates, silicones or hidden fragrance." },
+    { number: "06", title: "All Skin Types", description: "Gentle formulations that respect every skin and scalp." },
   ],
   howToUseEyebrow: "How To Use",
-  howToUseTitle: "A slow, simple ritual.",
+  howToUseTitle: "A slow, simple routine.",
   howToUseSteps: [
     { numeral: "I", title: "Cleanse", description: "Wash with lukewarm water. Pat — never rub." },
     { numeral: "II", title: "Prepare", description: "Mix the Glow Face Pack with rose water once a week." },
     { numeral: "III", title: "Treat", description: "Press three to four Glow Drops into damp skin." },
-    { numeral: "IV", title: "Wash", description: "Use Herbal Shampoo two to three times a week." },
+    { numeral: "IV", title: "Nourish & Wash", description: "Massage Herbal Hair Oil and wash with Herbal Shampoo two to three times a week." },
   ],
   filmEyebrow: "Film",
-  filmTitle: "The ritual, slowly.",
+  filmTitle: "Made slowly, with care.",
   filmSubtitle:
-    "Texture, application, ingredient, light. A quiet film made in the same studio our products are.",
+    "Texture, application, ingredient, light. A closer look at how our products are made.",
   filmCta: "Watch more on Instagram →",
-  testimonialsEyebrow: "Said quietly",
+  testimonialsEyebrow: "Real Words",
   sustainabilityEyebrow: "Sustainability",
   sustainabilityTitle: "Made with intention.",
   sustainabilityItems: [
@@ -350,14 +350,91 @@ export const DEFAULT_HOMEPAGE_COPY: HomepageCopy = {
     { title: "Small batch", description: "Made fresh, every few weeks." },
     { title: "Nature first", description: "Botanicals sourced from farms we know." },
   ],
-  instagramTitle: "From the studio.",
+  instagramTitle: "From our craft.",
   instagramCta: "Follow on Instagram →",
-  newsletterEyebrow: "Slow Letter",
-  newsletterTitleLine1: "Occasional notes.",
-  newsletterTitleAccent: "Never noise.",
-  newsletterPlaceholder: "Your email address",
-  newsletterButton: "Subscribe →",
+  newsletterEyebrow: "Queries",
+  newsletterTitleLine1: "Talk to us.",
+  newsletterTitleAccent: "Send your queries here.",
+  newsletterPlaceholder: "Visit our contact page",
+  newsletterButton: "Contact us →",
 };
+
+function scrubForbiddenTerms(text?: string): string {
+  return (text || "")
+    .replace(/\bcold[- ]pressed\b/gi, "pure")
+    .replace(/\bcold[- ]pressing\b/gi, "infusing")
+    .replace(/\bkept quietly\b/gi, "")
+    .replace(/\brituals\b/gi, "routines")
+    .replace(/\britual\b/gi, "routine");
+}
+
+const LEGACY_COPY_UPGRADES: Array<{
+  key: keyof HomepageCopy;
+  legacyMatches: string[];
+}> = [
+  { key: "heroTitleLine1", legacyMatches: ["Pure."] },
+  { key: "heroSubtitle", legacyMatches: ["Cold-pressed", "cold-pressed"] },
+  { key: "storyParagraph1", legacyMatches: ["rituals"] },
+  { key: "featuredTitle", legacyMatches: ["Four quiet rituals."] },
+  { key: "ingredientsTitleLine1", legacyMatches: ["Names you know."] },
+  { key: "ingredientsTitleAccent", legacyMatches: ["Recipes you remember."] },
+  { key: "ingredientsSubtitle", legacyMatches: ["tradition first, evidence second"] },
+  { key: "whyRootTitle", legacyMatches: ["Six promises, kept quietly."] },
+  { key: "howToUseTitle", legacyMatches: ["A slow, simple ritual."] },
+  { key: "filmTitle", legacyMatches: ["The ritual, slowly."] },
+  { key: "filmSubtitle", legacyMatches: ["same studio our products are"] },
+  { key: "testimonialsEyebrow", legacyMatches: ["Said quietly"] },
+  { key: "instagramTitle", legacyMatches: ["From the studio."] },
+  { key: "newsletterEyebrow", legacyMatches: ["Slow Letter"] },
+  { key: "newsletterTitleLine1", legacyMatches: ["Occasional notes."] },
+  { key: "newsletterTitleAccent", legacyMatches: ["Never noise."] },
+  { key: "newsletterPlaceholder", legacyMatches: ["Your email address"] },
+  { key: "newsletterButton", legacyMatches: ["Subscribe"] },
+];
+
+function upgradeLegacyHomepageCopy(raw: HomepageCopy): HomepageCopy {
+  const next: HomepageCopy = { ...raw };
+  for (const { key, legacyMatches } of LEGACY_COPY_UPGRADES) {
+    const val = next[key];
+    if (typeof val === "string" && legacyMatches.some((m) => val.includes(m))) {
+      (next as unknown as Record<string, unknown>)[key] = DEFAULT_HOMEPAGE_COPY[key];
+    } else if (typeof val === "string") {
+      (next as unknown as Record<string, unknown>)[key] = scrubForbiddenTerms(val);
+    }
+  }
+  if (
+    next.marqueeItems.some(
+      (item) => item === "Cold Pressed" || item === "Chemical Free" || item === "Made in India",
+    )
+  ) {
+    next.marqueeItems = DEFAULT_HOMEPAGE_COPY.marqueeItems;
+  } else {
+    next.marqueeItems = next.marqueeItems.map(scrubForbiddenTerms);
+  }
+  if (
+    next.whyRootPillars.some(
+      (p) => p.title === "100% Natural" || p.title === "Every Skin Type",
+    )
+  ) {
+    next.whyRootPillars = DEFAULT_HOMEPAGE_COPY.whyRootPillars;
+  } else {
+    next.whyRootPillars = next.whyRootPillars.map((p) => ({
+      ...p,
+      title: scrubForbiddenTerms(p.title),
+      description: scrubForbiddenTerms(p.description),
+    }));
+  }
+  if (next.howToUseSteps.length === 4 && next.howToUseSteps[3]?.title === "Wash") {
+    next.howToUseSteps = DEFAULT_HOMEPAGE_COPY.howToUseSteps;
+  } else {
+    next.howToUseSteps = next.howToUseSteps.map((s) => ({
+      ...s,
+      title: scrubForbiddenTerms(s.title),
+      description: scrubForbiddenTerms(s.description),
+    }));
+  }
+  return next;
+}
 
 function stripContactSecrets(settings: ContactSettings): ContactSettings {
   const {
@@ -571,7 +648,16 @@ export const adminService = {
   // --- INSTAGRAM GALLERY ---
   getInstagramTiles(): InstagramTile[] {
     const tiles = this.get<InstagramTile[]>(KEYS.INSTAGRAM, DEFAULT_INSTAGRAM);
-    return tiles.map((t) => ({ ...t, imageUrl: normalizeAssetUrl(t.imageUrl) }));
+    return tiles.map((t) => ({
+      ...t,
+      imageUrl: normalizeAssetUrl(t.imageUrl),
+      caption:
+        t.id === "insta-2" && /cold[- ]pressed/i.test(t.caption || "")
+          ? DEFAULT_INSTAGRAM[1].caption
+          : t.id === "insta-4" && /ritual/i.test(t.caption || "")
+            ? DEFAULT_INSTAGRAM[3].caption
+            : scrubForbiddenTerms(t.caption),
+    }));
   },
 
   saveInstagramTile(tile: InstagramTile): InstagramTile {
@@ -598,7 +684,12 @@ export const adminService = {
   // --- FEATURED REEL ---
   getFeaturedReel(): FeaturedReel {
     const reel = this.get<FeaturedReel>(KEYS.REEL, DEFAULT_REEL);
-    return { ...reel, posterUrl: normalizeAssetUrl(reel.posterUrl) };
+    return {
+      ...reel,
+      title:
+        reel.title === "Glow Drops Studio Film" ? DEFAULT_REEL.title : scrubForbiddenTerms(reel.title),
+      posterUrl: normalizeAssetUrl(reel.posterUrl),
+    };
   },
 
   saveFeaturedReel(reel: FeaturedReel): FeaturedReel {
@@ -775,6 +866,10 @@ export const adminService = {
     return {
       ...DEFAULT_HOMEPAGE_MEDIA,
       ...(media || {}),
+      heroTitle:
+        media?.heroTitle === "The Glow Ritual"
+          ? DEFAULT_HOMEPAGE_MEDIA.heroTitle
+          : scrubForbiddenTerms(media?.heroTitle || DEFAULT_HOMEPAGE_MEDIA.heroTitle || "The Glow Edit"),
       logoUrl: normalizeAssetUrl(media?.logoUrl) || ASSETS.logo,
       heroUrl: normalizeAssetUrl(media?.heroUrl),
       heroPosterUrl: normalizeAssetUrl(media?.heroPosterUrl),
@@ -796,6 +891,14 @@ export const adminService = {
     const videos = this.get<FeaturedVideo[]>(KEYS.VIDEOS, DEFAULT_VIDEOS);
     return (Array.isArray(videos) ? videos : DEFAULT_VIDEOS).map((v) => ({
       ...v,
+      title:
+        v.title === "Cold-pressing Saffron Seeds"
+          ? DEFAULT_VIDEOS[0].title
+          : scrubForbiddenTerms(v.title),
+      description:
+        v.id === "vid-1" && /extracting pure saffron/i.test(v.description || "")
+          ? DEFAULT_VIDEOS[0].description
+          : scrubForbiddenTerms(v.description),
       posterUrl: normalizeAssetUrl(v.posterUrl),
     }));
   },
@@ -874,7 +977,7 @@ export const adminService = {
   // --- HOMEPAGE WRITTEN COPY ---
   getHomepageCopy(): HomepageCopy {
     const saved = this.get<Partial<HomepageCopy>>(KEYS.HOMEPAGE_COPY, DEFAULT_HOMEPAGE_COPY);
-    return {
+    return upgradeLegacyHomepageCopy({
       ...DEFAULT_HOMEPAGE_COPY,
       ...(saved || {}),
       marqueeItems:
@@ -893,7 +996,7 @@ export const adminService = {
         Array.isArray(saved?.sustainabilityItems) && saved.sustainabilityItems.length > 0
           ? saved.sustainabilityItems
           : DEFAULT_HOMEPAGE_COPY.sustainabilityItems,
-    };
+    });
   },
 
   saveHomepageCopy(copy: HomepageCopy): HomepageCopy {
@@ -1251,7 +1354,16 @@ export const adminService = {
 
   // --- CONTACT SETTINGS ---
   getContactSettings(): ContactSettings {
-    return this.get<ContactSettings>(KEYS.CONTACT_SETTINGS, DEFAULT_CONTACT_SETTINGS);
+    const settings = this.get<ContactSettings>(KEYS.CONTACT_SETTINGS, DEFAULT_CONTACT_SETTINGS);
+    const legacyAddress =
+      !settings.address ||
+      settings.address === "Handcrafted in small batches · India" ||
+      /root studio/i.test(settings.address);
+    return {
+      ...DEFAULT_CONTACT_SETTINGS,
+      ...settings,
+      address: legacyAddress ? DEFAULT_CONTACT_SETTINGS.address : settings.address,
+    };
   },
 
   saveContactSettings(settings: ContactSettings): ContactSettings {
